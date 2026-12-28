@@ -553,7 +553,7 @@ export const VAGUE_TERMS: VagueTermEntry[] = [
   },
   {
     phrase: 'later',
-    pattern: /\b(?:figure\s+(?:it|that|this)\s+out\s+later|decide\s+later|share\s+later|discuss\s+later|tbd)\b/gi,
+    pattern: /\b(?:figure\s+(?:it|that|this|the\s+\w+)\s+out\s+later|decide\s+later|share\s+later|discuss\s+later|later\s+if\s+possible|update\s+later|branding\s+later|tbd)\b/gi,
     category: 'ambiguity',
     priority: 'P0',
     whyAmbiguous: 'Explicitly deferred decision that can block development or pricing if left unresolved.',

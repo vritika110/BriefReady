@@ -1,4 +1,4 @@
-import { FileDown, Printer, RotateCcw, ShieldCheck } from 'lucide-react';
+import { FileDown, Lock, Printer, RotateCcw, ShieldCheck } from 'lucide-react';
 import type { BriefAnalysis, MessageFormat } from '../types/brief';
 import { downloadTextFile, formatFullReviewMarkdown } from '../engine/exporter';
 import { CopyButton } from './CopyButton';
@@ -37,8 +37,14 @@ export function Header({ analysis, messageFormat, onReset, onToast }: HeaderProp
                 BriefReady
               </h1>
               <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                Scope Firewall
+                v0.3 · Round 3
               </span>
+              {analysis?.lockedSnapshot && (
+                <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                  <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+                  Locked
+                </span>
+              )}
             </div>
             <p className="text-[11px] text-slate-400 truncate">
               Evidence-first project brief review · Zero silent assumptions

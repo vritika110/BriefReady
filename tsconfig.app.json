@@ -17,5 +17,5 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  "exclude": ["src/engine/analyzer.test.ts"]
+  "exclude": ["src/engine/*.test.ts"]
 }

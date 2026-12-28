@@ -3,9 +3,14 @@ import type { ClarityBreakdown } from '../types/brief';
 
 interface ClarityMeterProps {
   clarity: ClarityBreakdown;
+  baselineScore?: number;
+  roundsCount?: number;
 }
 
-export function ClarityMeter({ clarity }: ClarityMeterProps) {
+export function ClarityMeter({ clarity, baselineScore, roundsCount = 0 }: ClarityMeterProps) {
+  const hasDelta =
+    typeof baselineScore === 'number' && (roundsCount > 0 || clarity.score !== baselineScore);
+  const delta = typeof baselineScore === 'number' ? clarity.score - baselineScore : 0;
   const tone =
     clarity.score >= 70
       ? {
@@ -48,6 +53,19 @@ export function ClarityMeter({ clarity }: ClarityMeterProps) {
               >
                 {clarity.riskLabel}
               </span>
+              {hasDelta && (
+                <span
+                  className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                    delta > 0
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : delta < 0
+                        ? 'bg-rose-50 text-rose-700 border-rose-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                  }`}
+                >
+                  {baselineScore} → {clarity.score} ({delta > 0 ? `+${delta}` : delta})
+                </span>
+              )}
             </div>
             <p className="text-xs text-slate-600 mt-0.5 max-w-md leading-relaxed">
               {clarity.explanation}

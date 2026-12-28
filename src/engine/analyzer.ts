@@ -69,7 +69,7 @@ const EXTRACTION_RULES: MatchRule[] = [
     category: 'timeline',
     titlePrefix: 'Target Date / Deadline',
     pattern:
-      /\b(?:by|before|on|target(?:\s+(?:date|launch|handoff|delivery))?\s*(?:is|:)?|deadline\s*(?:is|:)?|due\s*(?:by|on)?|launch(?:\s+on|\s+by)?)\s+((?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+\d{4})?)|(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?)|(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?)|(?:\d{4}-\d{2}-\d{2})|(?:\d{1,2}\s+(?:days?|weeks?|months?)))\b/gi,
+      /\b(?:by|before|on|target(?:\s+(?:date|launch|handoff|delivery))?\s*(?:is|:)?|deadline\s*(?:is|:)?|due\s*(?:by|on|in)?|launch(?:\s+on|\s+by|\s+in)?)\s+((?:\d{1,2}(?:st|nd|rd|th)?\s+(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+\d{4})?)|(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?(?:,?\s+\d{4})?)|(?:\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?)|(?:\d{4}-\d{2}-\d{2})|(?:\d{1,2}\s+(?:days?|weeks?|months?)))\b/gi,
     labelFormatter: (m) => `Target: ${m[1].trim()}`,
     detailFormatter: (m) => `Explicit schedule stated by client: ${m[1].trim()}.`,
   },
@@ -99,7 +99,7 @@ const EXTRACTION_RULES: MatchRule[] = [
     category: 'audience',
     titlePrefix: 'Target Audience',
     pattern:
-      /\b((?:for|targeting)\s+(?:gen[-\s]?z(?:\s+users)?|students?|parents?|tutors?|teachers?|freelancers?|doctors?|patients?|small\s+businesses?|local\s+customers?|b2b\s+buyers?|b2c\s+customers?|startups?|travelers?|shoppers?|fitness\s+enthusiasts?|elderly\s+users?|kids?|teams?|agencies))\b/gi,
+      /\b((?:for|targeting|where)\s+(?:gen[-\s]?z(?:\s+users)?|students?|parents?|tutors?|teachers?|freelancers?|doctors?|patients?|small\s+businesses?|local\s+customers?|b2b\s+buyers?|b2c\s+customers?|startups?|travelers?|shoppers?|fitness\s+enthusiasts?|elderly\s+users?|kids?|teams?|agencies))\b/gi,
     labelFormatter: (m) => titleCase(m[1].trim()),
     detailFormatter: () => `Audience explicitly named in the request.`,
   },
@@ -205,6 +205,23 @@ export function analyzeProjectRequest(
 
       if (rule.slotKey === 'platforms_or_tech' && hasExplicitPlatform(matchedPhrase)) {
         matchedSlots.add('app_platforms');
+        // Emit dedicated `app_platforms` item so mobile Draft Brief field shows Confirmed instead of TBC
+        if (domain === 'mobile' && !seenConfirmed.has(`app_platforms:${normalizeKey(matchedPhrase)}`)) {
+          seenConfirmed.add(`app_platforms:${normalizeKey(matchedPhrase)}`);
+          rawItems.push({
+            id: makeId('cfm'),
+            category: 'technical',
+            status: 'confirmed',
+            title: `Mobile OS: ${titleCase(matchedPhrase)}`,
+            detail: `Target mobile platform explicitly mentioned: “${matchedPhrase}”.`,
+            quote: {
+              text: matchedPhrase,
+              start: match.index,
+              end: match.index + matchedPhrase.length,
+            },
+            slotKey: 'app_platforms',
+          });
+        }
       }
 
       // Skip overly generic "for business" hits — those are caught as unclear wording
@@ -331,7 +348,7 @@ export function analyzeProjectRequest(
   }
 
   // Check for explicit design references (URLs or "brand guide")
-  const refMatch = /(https?:\/\/\S+|\bbrand\s+(?:guide(?:lines)?|colors?|book)\b|\bexisting\s+(?:logo|colors?|branding)\b)/i.exec(text);
+  const refMatch = /(https?:\/\/\S+|\bbrand\s+(?:guide(?:lines)?|colors?|book)\b|\bexisting\s+(?:logo|colors?|brand(?:ing)?(?:\s+colors?)?)\b)/i.exec(text);
   if (refMatch) {
     const span = findExactQuoteSpan(text, refMatch[0], refMatch.index);
     if (span) {
@@ -608,6 +625,14 @@ export function analyzeProjectRequest(
       ? `Draft brief grounded in ${clarity.confirmedCount} confirmed quote(s) — ${clarity.unclearCount} unclear phrase(s) flagged and ${clarity.missingCount} decision(s) left as “To be confirmed”.`
       : `Very sparse request — ${clarity.unclearCount} unclear phrase(s) flagged and ${clarity.missingCount} critical decision(s) locked as “To be confirmed” until the client replies.`;
 
+  const baselineFields = briefFields.map((f) => ({
+    slotKey: f.slotKey,
+    label: f.label,
+    value: f.value,
+    status: f.status,
+    quoteText: f.quote?.text,
+  }));
+
   return {
     id: makeId('analysis'),
     analyzedAt: new Date().toISOString(),
@@ -621,6 +646,12 @@ export function analyzeProjectRequest(
     questions,
     clarity,
     engineLabel: 'Deterministic Lexicon + Substring Grounding Gate (Offline-Ready)',
+    baselineFields,
+    baselineScore: clarity.score,
+    rounds: [],
+    changeLog: [],
+    engineMeta: { mode: 'offline-deterministic' },
+    lockedSnapshot: null,
   };
 }
 

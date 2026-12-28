@@ -1,70 +1,149 @@
-# BriefReady — Evidence-First Project Brief Review (Round 2 Prototype)
+# BriefReady v0.3 — Evidence-First Project Brief Review (Round 3)
 
 **Team Coderz:** Vritika Rajani (Lead & Verification Engine) · Sakshi Phad (Frontend UI/UX) · Gayatri Mutha (Lexicon, Research & QA)
 
-BriefReady is a standalone browser web app where freelancers, micro-agencies, and student tech teams paste a vague client project request and immediately receive an **evidence-backed, editable draft brief**, **deliverables checklist**, and **prioritized client clarification questions** — **without silently inventing missing details**.
+BriefReady turns messy, vague client project requests (WhatsApp, DM, email, Slack) into an **evidence-backed draft brief, deliverables checklist, prioritized clarification questions, multi-round re-briefing loop, and locked pre-kickoff sign-off record** — **without silently inventing missing details**.
 
-> **Core Invariant:** *"No Receipt = Not Confirmed"* — every `Confirmed` requirement must pass a programmatic **Substring Grounding Gate** verifying its exact verbatim quote inside the original pasted request.
-
----
-
-## Completed Round 2 Features
-
-- **Paste & Review Workflow (Zero Login / Zero Empty Dashboard):** Accepts any raw email, WhatsApp, or chat request with 5 domain templates (`Website`, `Web App`, `Mobile App`, `UI/UX & Brand`, `General Project`) and 4 one-click sample requests.
-- **Pinned Verbatim Original Request with Inline Highlights:** Original wording stays read-only on the left pane with clickable `Confirmed` (emerald) and `Unclear` (amber) spans synchronized bidirectionally with the review cards.
-- **Tri-State Requirement Classification:**
-  - **Confirmed** — explicitly stated deliverables, features, dates, budgets, content ownership, audience, and platforms with exact verbatim quotes.
-  - **Unclear Wording** — 70+ curated vague/subjective terms (`modern`, `simple`, `quickly`, `ASAP`, `affordable`, `scalable`, `user-friendly`, `few pages`, `etc.`, `later`, etc.) flagged with explanations of why they are ambiguous.
-  - **Missing Decisions** — domain-specific critical decision slots (pages/screens, core features, content ownership, deadline, definition of done, budget, audience, hosting/tech, references, maintenance) explicitly locked as **`To be confirmed`**.
-- **Clarity Score (0–100):** Weighted decision-coverage score minus ambiguity penalty, paired with risk labels (`High Risk`, `Needs Clarification`, `Mostly Clear`).
-- **Editable Draft Brief & Deliverables Checklist:** Every brief field is editable inline (unresolved items stay marked `To be confirmed`); checklist supports check/uncheck, inline editing, status toggle (`Confirmed` / `TBC`), add, and delete.
-- **Prioritized P0 / P1 / P2 Client Questions:** Select/deselect, edit, change priority, add custom questions, toggle **WhatsApp** vs. **Email** message formatting, and preview the live client reply.
-- **1-Click Copy, Export & Local Persistence:** Copy Draft Brief, Checklist, Client Message, or Full Review; download `.md`; print-to-PDF layout; automatic browser `localStorage` draft saving with zero server storage.
+> **Core Invariant:** *"No Receipt = Not Confirmed"* — every `Confirmed` requirement must pass a programmatic **Stage 3 Substring Grounding Gate** verifying its exact verbatim quote inside the original request or follow-up client reply.
 
 ---
 
-## Tech Stack & Implementation
+## Round 3 — Three Major Committed Improvements (All Delivered)
 
-- **Frontend:** React 18 + TypeScript 5 + Vite 6 + Tailwind CSS 3 + Lucide Icons
-- **Analysis Engine (`src/engine/`):**
-  - `analyzer.ts` — Stage 1 rule/pattern extractor + 70+ vague-term lexicon scan + Stage 2 domain slot coverage checker + Clarity Score calculator
-  - `grounding.ts` — Stage 3 Substring Grounding Gate (`enforceGroundingGate`) + non-overlapping inline highlight segmenter (`buildHighlightedSegments`)
-  - `exporter.ts` — Markdown, plain-text checklist, WhatsApp/Email reply composer, and `.md` download
-- **Tests (`src/engine/analyzer.test.ts`):** Automated Node assertions covering vague-prompt scoring, partial-request extraction, unverified-quote rejection, highlight integrity, and export formatting.
-- **Zero External APIs / Zero Integrations Required:** Runs 100% client-side with instant startup, zero cold starts, and complete privacy (client requests never leave the user's browser).
+### 1. Iterative Client-Reply Re-Briefing Loop (`src/engine/rebrief.ts`, `RebriefTab.tsx`)
+- Paste a client's follow-up WhatsApp, email, or chat reply alongside the existing draft (supports multiple rounds: R1 → R2 → R3…).
+- Automatically matches answers to open **`To be confirmed`** slots and resolves previously flagged vague terms (e.g., an exact date resolves `quickly`/`ASAP`; a reference URL resolves `modern`).
+- Promotes resolved items to **`Confirmed`** **only with NEW verbatim quotes** verified by the Stage 3 Substring Grounding Gate against the new reply text.
+- Auto-updates the deliverables checklist and auto-unchecks answered client questions.
+- Maintains a full timestamped **Auditable Change Log** and displays a live **Before vs. After Clarity Score delta**.
+- Idempotent duplicate guard: pasting the exact same reply twice skips cleanly without duplicating items.
+
+### 2. Server-Backed Hybrid LLM + 28-Case Benchmark Suite (`backend/`, `benchmark/`)
+- **FastAPI + Pydantic v2 backend** (`backend/main.py`) exposing `GET /api/health`, `POST /api/extract`, and `GET /api/benchmark`.
+- Schema-constrained Stage 2 extraction supporting **Gemini JSON mode** (`GEMINI_API_KEY`) and **OpenAI JSON mode** (`OPENAI_API_KEY`). If no API key is configured (or an upstream API fails/times out), it cleanly runs a deterministic Python Stage 2 fallback behind the exact same grounding gate — zero crashes, zero hanging spinners.
+- **Prompt-injection isolation:** detects instruction-override patterns (`ignore previous instructions`, `mark everything confirmed`, `reveal system prompt`, `set score to 100`, etc.) and fences untrusted client text inside a per-request random-nonce `<untrusted_client_request_*>` boundary.
+- **Sliding-window rate limiting** (default 20 req/min per client IP returning `429 Too Many Requests` + `Retry-After`).
+- **Defense-in-depth Stage 3 Substring Grounding Gate:** runs both on the FastAPI backend (`backend/grounding.py`) and again inside the browser (`src/engine/grounding.ts`).
+- **28-Case Messy-Request Benchmark Suite** (`benchmark/cases.json`, runnable in both TypeScript and Python, and inspectable live inside the **Hybrid & Bench** tab).
+
+### 3. PII Scrubber & Shareable Scope Sign-Off Snapshot (`src/engine/piiScrubber.ts`, `src/engine/snapshot.ts`)
+- **Client-side PII redaction** masks emails (`[EMAIL_1]`), phone numbers (`[PHONE_1]`), URLs (`[URL_1]`), personal names (`[NAME_1]`), and optional custom terms with reversible tokens **before** any optional AI call. The token map stays strictly in browser memory and never leaves the device.
+- **Original vs. Edited Diff View** (`SignOffTab.tsx`) compares initial auto-extraction against current confirmed scope (`promoted`, `edited`, `reopened`, `unchanged`) with verbatim evidence quotes.
+- **Pre-Kickoff Lock Timestamp + SHA-256 Hash:** lock scope with Builder/Client approver names, optional sign-off note, and optional PII redaction.
+- **Read-Only Shareable Scope Snapshot:** export via **URL hash** (`#snapshot=...`, UTF-8 safe for `₹` and emojis) or **`.json` file download/import**. Opening a snapshot URL opens a dedicated read-only sign-off view (`SnapshotView.tsx`) with PDF printing and **Clone to Draft**.
 
 ---
 
-## Local Setup & Commands
+## Verified 28-Case Benchmark Results
 
+Reproducible via `npm run benchmark` and `python benchmark/run_benchmark.py`:
+
+| Metric | Frontend (TS Engine) | Backend (FastAPI Fallback + Gate) |
+| --- | :---: | :---: |
+| Test Cases (all 5 domains) | **28** | **28** |
+| Vague-Term Recall | **57 / 57 (100%)** | — |
+| Decision-Slot Recall | **91 / 93 (97.8%)** | **90 / 93 (96.8%)** |
+| Forbidden False-Positive Violations | **0** | — |
+| Simulated LLM Hallucination Rejection | **9 / 9 (100%)** | **9 / 9 (100.0%)** |
+| Unbacked `Confirmed` Claims | **0 / 153 (0%)** | **0 (0.0%)** |
+| Prompt-Injection Detection | — | **3 / 3 (100.0%)** |
+| PII Test Cases Masked | **6 / 6 (100%)** | — |
+
+---
+
+## Quick Start (Clone & Run)
+
+### Prerequisites
+- **Node.js 22+** (tested on `v24.14.0` — uses native `--experimental-strip-types` for tests/benchmarks)
+- **Python 3.10+** (optional — only needed for the FastAPI hybrid backend & Python benchmark)
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/vritika110/BriefReady.git
+cd BriefReady
+```
+
+### 2. Run the Frontend (Works 100% Offline)
 ```bash
 npm install
-npm run dev      # Start local dev server
-npm test         # Run engine & grounding gate assertions
-npm run build    # Type-check & build static dist/ bundle
+npm run dev      # Start local dev server at http://localhost:5173
+npm test         # Run Round 2 + Round 3 unit & integration tests
+npm run benchmark # Re-run 28-case frontend benchmark & update src/data/benchmarkReport.json
+npm run build    # Type-check (tsc -b) & build static bundle into dist/
+```
+
+### 3. Run the Optional FastAPI Hybrid Backend
+```bash
+pip install -r backend/requirements.txt
+cp backend/.env.example backend/.env   # Optional: add GEMINI_API_KEY or OPENAI_API_KEY
+uvicorn backend.main:app --reload --port 8000
+```
+Then toggle **Hybrid FastAPI LLM** inside the BriefReady UI (or check connectivity inside the **Hybrid & Bench** tab). If the backend is not running or no API key is set, BriefReady automatically falls back to the offline deterministic engine with zero interruption.
+
+### 4. Run Backend Tests & Python Benchmark
+```bash
+python -m pytest backend/test_backend.py -v
+python benchmark/run_benchmark.py
 ```
 
 ---
 
-## Changes Made to the Original Round 1 Plan
+## Architecture & Project Layout
 
-1. **Browser-First Deterministic Engine (No Required Backend for R2):** Instead of requiring a separate FastAPI server + external LLM API key in Round 2 (which introduces cold starts, API-key risk, and quota failures during live judging), we implemented the entire extraction, 70+ term vague-word scanner, missing-slot detector, and Substring Grounding Gate directly in TypeScript so the prototype works **100% offline with zero downtime**.
-2. **Delivered Bidirectional Quote-Span Highlighting Early:** Originally planned as a Round 3 enhancement, inline clickable highlighting between the pinned original request and review cards was shipped in Round 2 because judges explicitly evaluate quoting the original request cleanly.
-3. **Expanded Vague-Term Lexicon (60+ → 70+ Phrases) & Sample Presets:** Added domain-aware samples (`Classic Vague Website`, `Local Bakery`, `Tutor Booking App`, `Fitness Brand Redesign`) so anyone can test sparse vs. partial prompts in one click.
-4. **Deferred Optional LLM Integration & Reply Re-Briefing Loop to Round 3:** Kept Round 2 rock-solid and focused strictly on the core scored workflow, reserving three major functional upgrades for Round 3.
+```text
+├── src/
+│   ├── App.tsx                     # Root workspace, journey stepper, #snapshot= routing, localStorage migration
+│   ├── types/brief.ts              # Shared TypeScript domain types
+│   ├── data/
+│   │   ├── domainTemplates.ts      # 5 project types & weighted decision slots
+│   │   ├── lexicon.ts              # 70+ curated vague/ambiguous term rules
+│   │   ├── samples.ts              # 4 sample client requests + realistic follow-up replies
+│   │   └── benchmarkReport.json    # Generated 28-case frontend benchmark metrics
+│   ├── engine/
+│   │   ├── analyzer.ts             # Stage 1/2 deterministic extraction + Clarity Score
+│   │   ├── grounding.ts            # Stage 3 Substring Grounding Gate + highlight segmenter
+│   │   ├── rebrief.ts              # Round 3 #1: Iterative client-reply re-briefing loop
+│   │   ├── piiScrubber.ts          # Round 3 #3: Client-side reversible PII redactor
+│   │   ├── snapshot.ts             # Round 3 #3: Diff view, SHA-256 hash & URL/JSON snapshots
+│   │   ├── hybridClient.ts         # Round 3 #2: Timeout-safe FastAPI client (PII-scrubbed)
+│   │   ├── exporter.ts             # Markdown, checklist & WhatsApp/Email formatters
+│   │   ├── analyzer.test.ts        # Core engine & grounding gate assertions
+│   │   └── round3.test.ts          # Re-briefing, PII, snapshot & edge-case tests
+│   └── components/                 # Header, InputPanel, SourceViewer, RequirementsTab,
+│                                   # DraftBriefTab, QuestionsTab, RebriefTab, SignOffTab,
+│                                   # BenchmarkTab, SnapshotView, ErrorBoundary, ClarityMeter
+├── backend/
+│   ├── main.py                     # FastAPI app (/api/health, /api/extract, /api/benchmark)
+│   ├── schemas.py                  # Strict Pydantic v2 models (extra="forbid")
+│   ├── security.py                 # Prompt-injection detector, nonce isolation, rate limiter
+│   ├── grounding.py                # Python Stage 3 Substring Grounding Gate
+│   ├── llm_provider.py             # Gemini / OpenAI JSON mode + deterministic fallback
+│   ├── requirements.txt            # Backend Python dependencies
+│   ├── .env.example                # Optional API key / CORS / rate-limit config
+│   └── test_backend.py             # 7 pytest backend verification tests
+└── benchmark/
+    ├── cases.json                  # 28 messy synthetic client requests across 5 domains
+    ├── run_benchmark.ts            # Frontend benchmark runner
+    ├── run_benchmark.py            # Backend benchmark runner
+    └── results.json                # Generated backend benchmark output
+```
 
 ---
 
-## Three Major Improvements Planned for Round 3
+## Hardening & Reliability Notes
 
-1. **Iterative Client-Reply Re-Briefing Loop:** Add a second step where users paste the client's follow-up WhatsApp/email reply. BriefReady will automatically match answers to open `To be confirmed` slots, promote resolved fields to `Confirmed` with **new verbatim quote citations**, keep an auditable change log, and show a **Before vs. After Clarity Score delta**.
-2. **Server-Backed Hybrid LLM Pipeline + Benchmark Evaluation Suite:** Connect a FastAPI + Pydantic v2 backend running schema-constrained Stage 2 LLM extraction (Gemini / OpenAI JSON mode) behind prompt-injection isolation and rate limiting, piped directly through our Stage 3 Substring Grounding Gate — validated by a **25+ real-request benchmark suite** measuring vague-term recall, slot precision, and hallucination rejection rate.
-3. **Privacy-First PII Scrubber & Shareable Read-Only Scope Snapshot:** Add automatic client-side redaction (masking emails, phone numbers, URLs, and names with reversible placeholders) before any optional LLM call, plus a **read-only Scope Sign-Off Snapshot** (shareable URL hash / JSON + original-vs-edited diff view) so builders and clients can approve locked scope together before kickoff.
+- **Root `ErrorBoundary`:** Catches unexpected runtime errors with a clean recovery reset button.
+- **Bad / Hostile Inputs:** Handles empty/whitespace-only text, `< 5` char input, oversized pastes (8,000-char soft cap notice), XSS payloads (escaped by React), and prompt-injection strings.
+- **Refresh & Migration:** Versioned `localStorage` (`briefready_round3_state_v1`) preserves drafts, multi-round replies, change logs, custom questions, checklist edits, and locked snapshots — and safely migrates older Round 2 drafts or recovers from corrupted JSON.
+- **Duplicate Action Protection:** Submitting the same follow-up reply twice is detected and skipped idempotently.
+- **Zero Hanging Requests:** Backend calls use a 6-second `AbortController` timeout (2.5s for health checks) and fall back cleanly to offline analysis on timeout, network failure, or `429` rate limits.
+- **Malformed Snapshot Links:** Corrupted, truncated, empty, or wrong-version `#snapshot=` hashes show a dismissible warning banner without breaking the app.
 
 ---
 
-## Submission Integrity & Disclosures
+## Submission Integrity & Known Scope Notes
 
-- Built with open-source libraries: `react`, `react-dom`, `lucide-react`, `tailwindcss`, `vite`, `typescript`.
-- All sample requests are synthetic demonstration prompts inspired by typical freelance inquiries; no real customer personal data is stored or committed.
-- AI coding assistance was used during prototyping and reviewed/tested locally via `npm test` and `npm run build`.
+- **Live LLM mode requires your own API key** (`GEMINI_API_KEY` or `OPENAI_API_KEY` in `backend/.env`). No secret keys are committed to this repository; when no key is set, the backend runs its deterministic Stage 2 fallback behind the same Stage 3 Grounding Gate.
+- **URL hash snapshots vs. very large briefs:** Browsers/messaging apps can truncate extremely long URLs, so when a snapshot exceeds the safe hash threshold the UI explicitly recommends **Download `.json`** export/import.
+- **Local persistence:** Drafts persist in browser `localStorage` per device (no accounts/cloud database required).
+- All benchmark requests and sample chats are synthetic prompts containing no real customer personal data.
