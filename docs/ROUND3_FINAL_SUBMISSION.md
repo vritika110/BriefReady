@@ -2,7 +2,9 @@
 
 **Team Name:** Team Coderz  
 **Members:** Vritika Rajani (Lead & Verification Engine) · Sakshi Phad (Frontend UI/UX) · Gayatri Mutha (Lexicon, Research & QA)  
-**Source Code Repository:** https://github.com/vritika110/BriefReady (`main`, commit `88a57c2`)  
+**Working Project Link (Live):** https://vritika110.github.io/BriefReady/  
+**Source Code Repository:** https://github.com/vritika110/BriefReady (`main`)  
+**Automated CI & Pages:** `.github/workflows/ci.yml` & `.github/workflows/deploy.yml` (both passing on `main`)  
 **Final Product PDF:** `docs/BriefReady_Round3_Final_Submission.pdf` (12 widescreen slides)
 
 ---
@@ -78,5 +80,5 @@
 
 ### Honest Disclosures
 - Live Gemini/OpenAI extraction requires setting a user-supplied `GEMINI_API_KEY` or `OPENAI_API_KEY` in `backend/.env` (never committed). Without a key, the FastAPI backend safely executes its deterministic Stage 2 fallback behind the exact same grounding gate.
-- CI and GitHub Pages deploy templates are committed in `docs/ci.yml.example` and `docs/github-pages-deploy.yml.example` (ready to copy into `.github/workflows/` on GitHub).
+- Automated GitHub Actions CI (`.github/workflows/ci.yml`) and GitHub Pages deployment (`.github/workflows/deploy.yml`) are active and green on `main`, serving the live standalone app at https://vritika110.github.io/BriefReady/.
 - All sample chats and 28 benchmark requests are synthetic prompts containing no real customer personal data.

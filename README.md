@@ -1,5 +1,6 @@
 # BriefReady v0.3 — Evidence-First Project Brief Review (Round 3)
 
+**Live Demo:** https://vritika110.github.io/BriefReady/ &nbsp;|&nbsp; **CI:** GitHub Actions (`BriefReady CI` & `Deploy BriefReady to GitHub Pages` — passing)  
 **Team Coderz:** Vritika Rajani (Lead & Verification Engine) · Sakshi Phad (Frontend UI/UX) · Gayatri Mutha (Lexicon, Research & QA)
 
 BriefReady turns messy, vague client project requests (WhatsApp, DM, email, Slack) into an **evidence-backed draft brief, deliverables checklist, prioritized clarification questions, multi-round re-briefing loop, and locked pre-kickoff sign-off record** — **without silently inventing missing details**.
@@ -161,7 +162,7 @@ flowchart LR
 - **Duplicate & Accidental-Action Protection:** Submitting the same follow-up reply twice is detected and skipped idempotently. Clicking **New Request** offers a 6-second **Undo** action right inside the toast.
 - **Tamper-Evident Snapshots & Drift Warning:** Opening any `#snapshot=` URL or imported `.json` file automatically recomputes and verifies its `SHA-256` hash (`SHA-256 Verified` vs. `Hash Mismatch` alert). Editing a draft after locking triggers a subtle drift banner linking back to **Sign-Off & Diff**.
 - **Zero Hanging Requests:** Backend calls use a 6-second `AbortController` timeout (2.5s for health checks) and fall back cleanly to offline analysis on timeout, network failure, or `429` rate limits.
-- **CI Workflow Template (`docs/ci.yml.example`):** Ready-to-enable GitHub Actions workflow running Node 22 (`npm test`, `npm run benchmark`, `npm run build`) and Python 3.12 (`pytest backend/test_backend.py -v`, `python benchmark/run_benchmark.py`). Copy it to `.github/workflows/ci.yml` in GitHub to enable on every push/PR.
+- **Automated GitHub Actions CI & Pages Deployment:** Active on `main` via `.github/workflows/ci.yml` (Node 22 tests, benchmark, build + Python 3.12 `pytest` & benchmark) and `.github/workflows/deploy.yml` (publishes `dist/` to https://vritika110.github.io/BriefReady/).
 
 ---
 
