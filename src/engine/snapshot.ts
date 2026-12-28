@@ -168,6 +168,21 @@ export async function createScopeSnapshot(
   };
 }
 
+/**
+ * Recompute SHA-256 integrity hash over canonical snapshot fields to detect
+ * any post-lock tampering in imported JSON files or shared URL hashes.
+ */
+export async function verifySnapshotIntegrity(
+  snapshot: ScopeSnapshot
+): Promise<{ verified: boolean; expectedHash: string }> {
+  const { contentHash, ...corePayload } = snapshot;
+  const expectedHash = await computeContentHash(JSON.stringify(corePayload));
+  return {
+    verified: expectedHash === contentHash,
+    expectedHash,
+  };
+}
+
 function bytesToBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) {

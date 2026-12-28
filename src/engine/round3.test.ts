@@ -9,6 +9,7 @@ import {
   decodeSnapshotFromHash,
   encodeSnapshotToHash,
   parseSnapshotJson,
+  verifySnapshotIntegrity,
 } from './snapshot.ts';
 
 // ---------------------------------------------------------------------------
@@ -175,6 +176,13 @@ assert.ok(decodeSnapshotFromHash('#snapshot=').error, 'Empty hash must error cle
 assert.ok(parseSnapshotJson('{bad json').error, 'Malformed JSON must error cleanly');
 assert.ok(parseSnapshotJson('{"schemaVersion":"9.9"}').error, 'Wrong schema version must error cleanly');
 assert.equal(parseSnapshotJson(JSON.stringify(snapshot)).snapshot?.snapshotId, snapshot.snapshotId);
+
+// Tamper-evident SHA-256 integrity verification
+const okCheck = await verifySnapshotIntegrity(snapshot);
+assert.equal(okCheck.verified, true, 'Unmodified snapshot must pass SHA-256 integrity check');
+const tampered = { ...snapshot, finalScore: 100 };
+const badCheck = await verifySnapshotIntegrity(tampered);
+assert.equal(badCheck.verified, false, 'Tampered snapshot must fail SHA-256 integrity check');
 
 // ---------------------------------------------------------------------------
 // 4. Robustness on hostile / weird inputs

@@ -90,6 +90,19 @@ python benchmark/run_benchmark.py
 
 ## Architecture & Project Layout
 
+```mermaid
+flowchart LR
+    A["Raw Client Request\n(WhatsApp / Email / DM)"] --> B["Stage 1: Deterministic\nLexicon & Pattern Scan"]
+    A --> P["Client-Side PII Scrubber\n[EMAIL_1] [PHONE_1] [URL_1] [NAME_1]"]
+    P -->|"Redacted Text Only"| C["Optional FastAPI Backend\nNonce Isolation + Rate Limit"]
+    C --> D["Stage 2: Gemini / OpenAI\nJSON Mode (or Fallback)"]
+    B --> E["Stage 3: Substring Grounding Gate\n(No Receipt = Not Confirmed)"]
+    D --> E
+    E --> F["Draft Brief, Checklist &\nP0/P1/P2 Client Questions"]
+    F --> G["Re-Brief Loop (R1 -> R2...)\nNew Quotes + Score Delta + Log"]
+    G --> H["Diff View + Lock Timestamp\n+ SHA-256 Scope Snapshot"]
+```
+
 ```text
 ├── src/
 │   ├── App.tsx                     # Root workspace, journey stepper, #snapshot= routing, localStorage migration
@@ -130,14 +143,43 @@ python benchmark/run_benchmark.py
 
 ---
 
+## FastAPI Backend Reference
+
+| Endpoint | Method | Purpose | Status Codes |
+| :--- | :---: | :--- | :--- |
+| `/api/health` | `GET` | Service status, active provider (`gemini` / `openai` / `deterministic-fallback`), LLM key status, rate limit | `200` |
+| `/api/extract` | `POST` | Runs nonce-isolated Stage 2 extraction on `redacted_text` + mandatory Stage 3 Substring Grounding Gate | `200`, `422` (Pydantic v2 schema), `429` (`Retry-After`) |
+| `/api/benchmark` | `GET` | Serves the latest 28-case benchmark report (`benchmark/results.json`) | `200`, `404` |
+
+---
+
 ## Hardening & Reliability Notes
 
 - **Root `ErrorBoundary`:** Catches unexpected runtime errors with a clean recovery reset button.
 - **Bad / Hostile Inputs:** Handles empty/whitespace-only text, `< 5` char input, oversized pastes (8,000-char soft cap notice), XSS payloads (escaped by React), and prompt-injection strings.
 - **Refresh & Migration:** Versioned `localStorage` (`briefready_round3_state_v1`) preserves drafts, multi-round replies, change logs, custom questions, checklist edits, and locked snapshots — and safely migrates older Round 2 drafts or recovers from corrupted JSON.
-- **Duplicate Action Protection:** Submitting the same follow-up reply twice is detected and skipped idempotently.
+- **Duplicate & Accidental-Action Protection:** Submitting the same follow-up reply twice is detected and skipped idempotently. Clicking **New Request** offers a 6-second **Undo** action right inside the toast.
+- **Tamper-Evident Snapshots & Drift Warning:** Opening any `#snapshot=` URL or imported `.json` file automatically recomputes and verifies its `SHA-256` hash (`SHA-256 Verified` vs. `Hash Mismatch` alert). Editing a draft after locking triggers a subtle drift banner linking back to **Sign-Off & Diff**.
 - **Zero Hanging Requests:** Backend calls use a 6-second `AbortController` timeout (2.5s for health checks) and fall back cleanly to offline analysis on timeout, network failure, or `429` rate limits.
-- **Malformed Snapshot Links:** Corrupted, truncated, empty, or wrong-version `#snapshot=` hashes show a dismissible warning banner without breaking the app.
+- **CI Workflow Template (`docs/ci.yml.example`):** Ready-to-enable GitHub Actions workflow running Node 22 (`npm test`, `npm run benchmark`, `npm run build`) and Python 3.12 (`pytest backend/test_backend.py -v`, `python benchmark/run_benchmark.py`). Copy it to `.github/workflows/ci.yml` in GitHub to enable on every push/PR.
+
+---
+
+## Deployment Notes
+
+- **Frontend (Static — GitHub Pages / Vercel / Netlify):** Uses `base: './'` in `vite.config.ts` so `dist/` deploys cleanly to any subpath or root domain. Copy `docs/github-pages-deploy.yml.example` to `.github/workflows/deploy.yml` to enable automatic GitHub Pages publishing.
+- **Backend (Optional — Render / Railway / Fly.io):** Deploy with start command `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`, set `BRIEFREADY_CORS_ORIGINS` to your deployed frontend origin, and optionally configure `GEMINI_API_KEY` or `OPENAI_API_KEY`.
+
+---
+
+## Roadmap (Post-Round 3)
+
+| Release | Milestone | Why It Matters |
+| :--- | :--- | :--- |
+| **v0.4** | **Hosted Collaborative Sign-Off Links** | Replace URL-hash storage limits with optional encrypted server-backed share links and client approval confirmation receipts (email/timestamp). |
+| **v0.5** | **Live LLM Benchmark Comparison Harness** | Run `benchmark/cases.json` side-by-side across Deterministic vs. Gemini Flash vs. GPT-4o-mini with latency, cost-per-brief, and grounding-rejection charts. |
+| **v0.6** | **Multi-Language & Voice-Note Intake** | Accept Hinglish / regional client messages and transcribed WhatsApp voice notes directly into the same evidence-first pipeline. |
+| **v1.0** | **Team Workspaces & CRM/Docs Export** | Reusable domain templates, agency revision history, Notion/Linear/Google Docs export, and role-based team approvals. |
 
 ---
 

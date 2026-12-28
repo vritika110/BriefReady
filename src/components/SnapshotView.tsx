@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   CopyPlus,
@@ -6,10 +8,15 @@ import {
   Lock,
   Printer,
   Quote,
+  ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
 import type { ScopeSnapshot } from '../types/brief';
-import { encodeSnapshotToHash, formatSnapshotMarkdown } from '../engine/snapshot';
+import {
+  encodeSnapshotToHash,
+  formatSnapshotMarkdown,
+  verifySnapshotIntegrity,
+} from '../engine/snapshot';
 import { downloadTextFile } from '../engine/exporter';
 import { CopyButton } from './CopyButton';
 
@@ -26,6 +33,19 @@ export function SnapshotView({
   onCloneToDraft,
   onToast,
 }: SnapshotViewProps) {
+  const [integrity, setIntegrity] = useState<'checking' | 'verified' | 'tampered'>('checking');
+
+  useEffect(() => {
+    let active = true;
+    setIntegrity('checking');
+    void verifySnapshotIntegrity(snapshot).then((res) => {
+      if (active) setIntegrity(res.verified ? 'verified' : 'tampered');
+    });
+    return () => {
+      active = false;
+    };
+  }, [snapshot]);
+
   const delta = snapshot.finalScore - snapshot.baselineScore;
   const deltaStr = delta > 0 ? `+${delta}` : `${delta}`;
   const { hash } = encodeSnapshotToHash(snapshot);
@@ -111,13 +131,43 @@ export function SnapshotView({
       </header>
 
       <main className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5 flex-1">
+        {integrity === 'tampered' && (
+          <div
+            role="alert"
+            className="bg-rose-50 border-2 border-rose-300 text-rose-900 rounded-2xl px-4 py-3 flex items-start gap-2.5 text-xs"
+          >
+            <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <strong className="block">Integrity Warning: Snapshot Hash Mismatch</strong>
+              <span>
+                This snapshot&apos;s contents do not match its locked SHA-256 hash. It may have been
+                edited after sign-off — verify directly with the sender before starting work.
+              </span>
+            </div>
+          </div>
+        )}
+
         {/* Summary Card */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                Pre-Kickoff Sign-Off Record · BriefReady v0.3
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+                  <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                  Pre-Kickoff Sign-Off Record · BriefReady v0.3
+                </span>
+                {integrity === 'verified' && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                    SHA-256 Verified
+                  </span>
+                )}
+                {integrity === 'tampered' && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">
+                    <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                    Hash Mismatch
+                  </span>
+                )}
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
                 {snapshot.projectTitle}

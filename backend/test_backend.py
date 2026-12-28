@@ -134,3 +134,64 @@ def test_parse_llm_json_envelope_rejects_bad_schema() -> None:
         assert False, "Expected ValueError on extra field"
     except ValueError as exc:
         assert "schema validation" in str(exc).lower()
+
+
+def test_benchmark_endpoint_serves_28_case_report() -> None:
+    res = client.get("/api/benchmark")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["totalCases"] == 28
+    assert data["metrics"]["unbackedConfirmedClaims"] == 0
+    assert data["metrics"]["hallucinationRejectionRatePct"] == 100.0
+
+
+def test_mocked_llm_json_mode_grounding_pipeline() -> None:
+    source = "Need 4 pages by 15 January 2027. Contact [EMAIL_1]."
+    simulated_llm_output = """
+    {
+      "claims": [
+        {
+          "category": "deliverable",
+          "status": "confirmed",
+          "title": "4 pages",
+          "detail": "Explicitly stated page count.",
+          "quote_text": "4 pages",
+          "slot_key": "pages_or_screens"
+        },
+        {
+          "category": "budget",
+          "status": "confirmed",
+          "title": "Budget: $10,000",
+          "detail": "Hallucinated budget claim.",
+          "quote_text": "$10,000 agreed budget",
+          "slot_key": "budget"
+        }
+      ]
+    }
+    """
+    claims = parse_llm_json_envelope(simulated_llm_output)
+    accepted, rejected = enforce_grounding_gate(source, claims)
+    assert len(accepted) == 1
+    assert accepted[0].quote_text == "4 pages"
+    assert len(rejected) == 1
+    assert rejected[0].title == "Budget: $10,000"
+
+
+def test_llm_api_failure_falls_back_cleanly(monkeypatch) -> None:
+    monkeypatch.setenv("GEMINI_API_KEY", "test-invalid-key")
+
+    async def boom(*_args, **_kwargs):
+        raise RuntimeError("Upstream 503")
+
+    import backend.llm_provider as provider_mod
+
+    monkeypatch.setattr(provider_mod, "call_gemini_json", boom)
+    res = client.post(
+        "/api/extract",
+        json={"redacted_text": "Need 5 pages by 20 February 2027.", "domain": "website"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["mode"] == "deterministic-fallback"
+    assert "safely fell back" in (body["note"] or "").lower()
+    assert any(c["slot_key"] == "pages_or_screens" for c in body["claims"])

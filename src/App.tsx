@@ -172,6 +172,12 @@ export function App() {
   const [hybridLoading, setHybridLoading] = useState<boolean>(false);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [undoState, setUndoState] = useState<{
+    draftText: string;
+    domain: ProjectDomain;
+    analysis: BriefAnalysis | null;
+    activeTab: ActiveTab;
+  } | null>(null);
   const [viewingSnapshot, setViewingSnapshot] = useState<ScopeSnapshot | null>(null);
   const [hashError, setHashError] = useState<string | null>(null);
 
@@ -224,11 +230,11 @@ export function App() {
     customPiiTerms,
   ]);
 
-  const showToast = (msg: string) => {
+  const showToast = (msg: string, durationMs = 2800) => {
     setToast(msg);
     window.setTimeout(() => {
       setToast((curr) => (curr === msg ? null : curr));
-    }, 2600);
+    }, durationMs);
   };
 
   const runAnalysis = async (
@@ -286,6 +292,9 @@ export function App() {
   };
 
   const handleReset = () => {
+    if (analysis || draftText.trim()) {
+      setUndoState({ draftText, domain, analysis, activeTab });
+    }
     setDraftText('');
     setAnalysis(null);
     setActiveItemId(null);
@@ -297,7 +306,17 @@ export function App() {
     } catch {
       // Ignore
     }
-    showToast('Cleared — paste a new client request to begin.');
+    showToast('Cleared — paste a new request (or click Undo).', 6000);
+  };
+
+  const handleUndoReset = () => {
+    if (!undoState) return;
+    setDraftText(undoState.draftText);
+    setDomain(undoState.domain);
+    setAnalysis(undoState.analysis);
+    setActiveTab(undoState.activeTab);
+    setUndoState(null);
+    setToast(null);
   };
 
   const handleUpdateReviewItem = (id: string, patch: Partial<ReviewItem>) => {
@@ -643,6 +662,14 @@ export function App() {
   );
   const roundsCount = analysis?.rounds?.length ?? 0;
   const openQuestionsCount = analysis ? analysis.questions.filter((q) => q.include).length : 0;
+  const isSnapshotDrifted = Boolean(
+    analysis?.lockedSnapshot &&
+      (analysis.lockedSnapshot.finalScore !== analysis.clarity.score ||
+        analysis.lockedSnapshot.briefFields.some((sf) => {
+          const cur = analysis.briefFields.find((f) => f.slotKey === sf.slotKey);
+          return cur && (cur.value !== sf.value || cur.status !== sf.status);
+        }))
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
@@ -761,6 +788,25 @@ export function App() {
             </div>
 
             {/* Clarity Summary Strip */}
+            {isSnapshotDrifted && (
+              <div
+                role="status"
+                className="no-print bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+              >
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                  Draft modified since Scope Snapshot lock. Re-lock to update the shareable record.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('signoff')}
+                  className="font-semibold underline text-amber-950 shrink-0"
+                >
+                  Open Sign-Off &amp; Diff
+                </button>
+              </div>
+            )}
+
             <ClarityMeter
               clarity={analysis.clarity}
               baselineScore={analysis.baselineScore}
@@ -965,19 +1011,35 @@ export function App() {
         </div>
       </footer>
 
-      {/* Accessible toast notification */}
+      {/* Accessible toast notification (supports Undo after New Request) */}
       {toast && (
-        <button
-          type="button"
+        <div
           role="status"
           aria-live="polite"
-          onClick={() => setToast(null)}
-          title="Click to dismiss"
-          className="no-print fixed bottom-5 right-5 z-50 max-w-sm text-left inline-flex items-start gap-2 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-medium shadow-lg border border-slate-700 hover:bg-slate-800 transition-colors"
+          className="no-print fixed bottom-5 right-5 z-50 max-w-sm inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-medium shadow-lg border border-slate-700"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-          <span className="leading-snug">{toast}</span>
-        </button>
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => {
+              setToast(null);
+              setUndoState(null);
+            }}
+            title="Click to dismiss"
+            className="text-left leading-snug hover:text-slate-200"
+          >
+            {toast}
+          </button>
+          {undoState && (
+            <button
+              type="button"
+              onClick={handleUndoReset}
+              className="ml-1 px-2 py-0.5 rounded-md bg-sky-500 hover:bg-sky-400 text-white text-[11px] font-bold shrink-0"
+            >
+              Undo
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
