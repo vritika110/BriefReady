@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BriefReady v0.3 — Final Product Submission (Round 3)</title>
+  <style>
+    .s3-tight td { padding: 4.5px 9px !important; line-height: 1.26 !important; }
+    .s9-tight td { padding: 5px 9px !important; line-height: 1.28 !important; font-size: 8.3pt !important; }
+    .s9-tight th { padding: 5.5px 9px !important; }
+    @page {
+      size: 13.333in 7.5in;
+      margin: 0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 13.333in;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: #0F172A;
+      background: #E2E8F0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .slide {
+      width: 13.333in;
+      height: 7.5in;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+      background: #F8FAFC;
+      padding: 0.48in 0.62in 0.56in;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+    .slide.dark {
+      background: linear-gradient(135deg, #0B1220 0%, #0F172A 60%, #111E35 100%);
+      color: #FFFFFF;
+    }
+    .accent-bar {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 0.14in;
+      background: linear-gradient(180deg, #0EA5E9 0%, #10B981 100%);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 10pt;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+      margin-bottom: 10px;
+      align-self: flex-start;
+    }
+    .dark .tag {
+      background: rgba(14, 165, 233, 0.18);
+      color: #38BDF8;
+      border-color: rgba(56, 189, 248, 0.4);
+    }
+    .tag.green { background: #DCFCE7; color: #047857; border-color: #A7F3D0; }
+    .tag.amber { background: #FEF3C7; color: #B45309; border-color: #FDE68A; }
+    .tag.indigo { background: #E0E7FF; color: #4338CA; border-color: #C7D2FE; }
+    h1 { font-size: 40pt; font-weight: 800; line-height: 1.1; letter-spacing: -0.8px; }
+    h2 { font-size: 23pt; font-weight: 800; line-height: 1.18; letter-spacing: -0.4px; margin-bottom: 6px; color: #0F172A; }
+    .dark h2 { color: #FFFFFF; }
+    .subtitle { font-size: 12pt; color: #475569; margin-bottom: 16px; line-height: 1.42; }
+    .dark .subtitle { color: #CBD5E1; }
+    .footer {
+      position: absolute;
+      left: 0.62in; right: 0.62in; bottom: 0.22in;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 8.5pt; color: #64748B;
+      border-top: 1px solid #CBD5E1;
+      padding-top: 6px;
+    }
+    .dark .footer { color: #94A3B8; border-top-color: rgba(148, 163, 184, 0.28); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 15px 17px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .dark .card {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(100, 116, 139, 0.35);
+      box-shadow: none;
+    }
+    .card.green-top { border-top: 4px solid #10B981; }
+    .card.sky-top { border-top: 4px solid #0EA5E9; }
+    .card.amber-top { border-top: 4px solid #F59E0B; }
+    .card.indigo-top { border-top: 4px solid #6366F1; }
+    .card.rose-top { border-top: 4px solid #F43F5E; }
+    .card h3 { font-size: 11.5pt; font-weight: 800; margin-bottom: 6px; color: #0F172A; }
+    .dark .card h3 { color: #FFFFFF; }
+    .card p, .card li { font-size: 9.7pt; line-height: 1.44; color: #334155; }
+    .dark .card p, .dark .card li { color: #CBD5E1; }
+    ul.clean { list-style: none; padding-left: 0; }
+    ul.clean li { position: relative; padding-left: 14px; margin-bottom: 5px; }
+    ul.clean li::before {
+      content: "•";
+      position: absolute; left: 0; top: 0;
+      color: #0EA5E9; font-weight: 900;
+    }
+    ul.clean.green li::before { color: #10B981; }
+    ul.clean.amber li::before { color: #F59E0B; }
+    .kpi {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 11px 12px; text-align: center;
+    }
+    .kpi .num { font-size: 21pt; font-weight: 900; font-family: "Cascadia Mono", Consolas, monospace; line-height: 1.1; }
+    .kpi .lbl { font-size: 8.2pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #475569; margin-top: 3px; }
+    .kpi .sub { font-size: 7.8pt; color: #64748B; margin-top: 2px; }
+    .kpi.ok { background: #ECFDF5; border-color: #A7F3D0; }
+    .kpi.ok .num { color: #047857; }
+    .kpi.sky { background: #F0F9FF; border-color: #BAE6FD; }
+    .kpi.sky .num { color: #0369A1; }
+    .kpi.ind { background: #EEF2FF; border-color: #C7D2FE; }
+    .kpi.ind .num { color: #4338CA; }
+    table {
+      width: 100%; border-collapse: collapse; font-size: 9pt; background: #FFFFFF;
+      border-radius: 10px; overflow: hidden; border: 1px solid #CBD5E1;
+    }
+    th {
+      background: #0F172A; color: #FFFFFF; text-align: left;
+      padding: 7px 10px; font-size: 8.2pt; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    td { padding: 6.5px 10px; border-bottom: 1px solid #E2E8F0; vertical-align: top; color: #1E293B; line-height: 1.35; }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    code {
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 8.4pt;
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0F172A;
+    }
+    .dark code { background: rgba(15, 23, 42, 0.7); color: #38BDF8; }
+    .pill {
+      display: inline-block; font-size: 7.8pt; font-weight: 800; padding: 2px 7px;
+      border-radius: 999px; text-transform: uppercase;
+    }
+    .pill.pass { background: #DCFCE7; color: #047857; border: 1px solid #86EFAC; }
+    .pill.r2 { background: #E0F2FE; color: #0369A1; }
+    .pill.r3 { background: #DCFCE7; color: #047857; }
+    .pill.p0 { background: #FFE4E6; color: #BE123C; }
+    .pill.p1 { background: #FEF3C7; color: #B45309; }
+    .mono-box {
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 8.8pt;
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      line-height: 1.5;
+      border: 1px solid #334155;
+    }
+    .img-frame {
+      background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; padding: 6px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+    .img-frame img { width: 100%; display: block; border-radius: 7px; }
+    .caption { font-size: 8pt; color: #475569; text-align: center; margin-top: 5px; font-weight: 600; }
+    a { color: #38BDF8; text-decoration: none; }
+    .light-link { color: #0284C7; font-weight: 700; }
+    .callout {
+      margin-top: 12px; padding: 10px 14px; border-radius: 10px; font-size: 9.2pt;
+      background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; line-height: 1.4;
+    }
+    .callout.sky { background: #F0F9FF; border-color: #7DD3FC; color: #0C4A6E; }
+    .callout.amber { background: #FFFBEB; border-color: #FCD34D; color: #78350F; }
+    .roadmap-step {
+      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; padding: 15px 15px;
+      display: flex; flex-direction: column; gap: 6px; position: relative;
+    }
+    .ver {
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 11pt; font-weight: 800; color: #FFFFFF;
+      padding: 3px 10px; border-radius: 8px; align-self: flex-start;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SLIDE 1: COVER -->
+<section class="slide dark" style="justify-content: center; padding-left: 0.9in;">
+  <div class="accent-bar"></div>
+  <div class="tag">Round 3 · Final Product Submission · v0.3.0</div>
+  <h1 style="margin-top: 6px;">BriefReady</h1>
+  <p style="font-size: 18pt; color: #38BDF8; font-weight: 700; margin-top: 8px; margin-bottom: 18px;">
+    Evidence-First Project Brief Review — Zero Silent Assumptions
+  </p>
+  <p style="font-size: 12.2pt; color: #CBD5E1; max-width: 8.6in; line-height: 1.55; margin-bottom: 28px;">
+    Turns vague WhatsApp, email, and DM client requests into quote-backed briefs, deliverables checklists,
+    prioritized clarification questions, a multi-round re-briefing loop, and tamper-evident
+    <strong style="color:#FFFFFF;">SHA-256 Scope Sign-Off Snapshots</strong> — powered by the invariant:
+    <em style="color:#34D399;">“No Receipt = Not Confirmed.”</em>
+  </p>
+  <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom: 30px;">
+    <div style="background:rgba(16,185,129,0.16); border:1px solid #10B981; border-radius:12px; padding:10px 18px;">
+      <div style="font-size:16pt; font-weight:900; color:#34D399; font-family:Consolas,monospace;">3 / 3</div>
+      <div style="font-size:8.5pt; color:#CBD5E1;">R2 Commitments Delivered</div>
+    </div>
+    <div style="background:rgba(14,165,233,0.16); border:1px solid #0EA5E9; border-radius:12px; padding:10px 18px;">
+      <div style="font-size:16pt; font-weight:900; color:#38BDF8; font-family:Consolas,monospace;">0 / 153</div>
+      <div style="font-size:8.5pt; color:#CBD5E1;">Unbacked Confirmed Claims</div>
+    </div>
+    <div style="background:rgba(99,102,241,0.16); border:1px solid #818CF8; border-radius:12px; padding:10px 18px;">
+      <div style="font-size:16pt; font-weight:900; color:#A5B4FC; font-family:Consolas,monospace;">28 Cases</div>
+      <div style="font-size:8.5pt; color:#CBD5E1;">Messy-Request Benchmark</div>
+    </div>
+    <div style="background:rgba(245,158,11,0.16); border:1px solid #F59E0B; border-radius:12px; padding:10px 18px;">
+      <div style="font-size:16pt; font-weight:900; color:#FCD34D; font-family:Consolas,monospace;">9 / 9 PASS</div>
+      <div style="font-size:8.5pt; color:#CBD5E1;">Live Browser E2E Journeys</div>
+    </div>
+  </div>
+  <div style="font-size: 10.5pt; color: #94A3B8; line-height: 1.7;">
+    <strong style="color:#FFFFFF;">Team Coderz:</strong> Vritika Rajani (Lead &amp; Verification Engine) · Sakshi Phad (Frontend UI/UX) · Gayatri Mutha (Lexicon, Research &amp; QA)<br/>
+    <strong style="color:#FFFFFF;">GitHub Repository:</strong> <a href="https://github.com/vritika110/BriefReady">https://github.com/vritika110/BriefReady</a> &nbsp;|&nbsp; <strong style="color:#FFFFFF;">Commit:</strong> <code>88a57c2</code> (<code>main</code>)
+  </div>
+</section>
+
+<!-- SLIDE 2: PROBLEM & CORE INVARIANT -->
+<section class="slide">
+  <div class="tag">01 · Product Overview</div>
+  <h2>Why BriefReady Exists &amp; How It Prevents Scope Creep</h2>
+  <p class="subtitle">Freelancers, micro-agencies, and student tech teams lose weeks to vague requests like <em>“Build a modern website quickly — keep it simple.”</em> Standard AI tools guess missing requirements; BriefReady refuses to guess.</p>
+
+  <div class="grid-2" style="margin-bottom: 16px;">
+    <div class="card rose-top">
+      <h3>The Problem With Informal Requests &amp; Generic AI</h3>
+      <ul class="clean">
+        <li>Clients write short, ambiguous WhatsApp/email messages with missing dates, pages, content ownership, and budgets.</li>
+        <li>Generic LLM prompt summarizers <strong>silently invent defaults</strong> (“5 responsive pages”, “2-week launch”, “WordPress CMS”) as if the client agreed.</li>
+        <li>Teams quote on hidden assumptions, hit mid-project rework, and have no auditable pre-kickoff record.</li>
+      </ul>
+    </div>
+    <div class="card green-top">
+      <h3>BriefReady’s Core Guarantee: “No Receipt = Not Confirmed”</h3>
+      <ul class="clean green">
+        <li>Every <strong>Confirmed</strong> item must pass our programmatic <strong>Stage 3 Substring Grounding Gate</strong> verifying its exact verbatim quote in the client’s message.</li>
+        <li>Missing critical decisions are explicitly locked as <strong>To be confirmed (TBC)</strong> — never guessed.</li>
+        <li>Ambiguous buzzwords (70+ term lexicon) are flagged with plain-English explanations and prioritized P0/P1/P2 questions.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card sky-top" style="padding: 16px 20px;">
+    <h3 style="margin-bottom: 10px;">Zero-Walkthrough 3-Step Journey (No Login · Works Offline Immediately)</h3>
+    <div class="grid-3">
+      <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-radius:10px; padding:11px 13px;">
+        <div style="font-size:10pt; font-weight:800; color:#0369A1;">STEP 1 · Review &amp; Clarify</div>
+        <p style="margin-top:4px;">Paste any message (or pick 1 of 4 samples). Inspect clickable inline highlights, edit the draft brief, and copy ready-to-send WhatsApp/Email P0 questions.</p>
+      </div>
+      <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:10px; padding:11px 13px;">
+        <div style="font-size:10pt; font-weight:800; color:#047857;">STEP 2 · Re-Brief Client Reply</div>
+        <p style="margin-top:4px;">Paste the client’s follow-up reply. Auto-match answers to open TBC slots, promote with NEW verbatim quotes, close answered questions, and see Score delta.</p>
+      </div>
+      <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:11px 13px;">
+        <div style="font-size:10pt; font-weight:800; color:#B45309;">STEP 3 · Diff &amp; Lock Sign-Off</div>
+        <p style="margin-top:4px;">Review Original vs. Edited scope diff, optionally redact PII, lock timestamp + SHA-256 hash, and share a read-only URL hash or JSON snapshot.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 2 / 12 · Product Overview</span></div>
+</section>
+
+<!-- SLIDE 3: COMPLETE FEATURE LIST -->
+<section class="slide" style="padding-top:0.38in;">
+  <div class="tag">02 · Complete Feature Inventory</div>
+  <h2>Every Feature Built (Round 2 Core + Round 3 Additions)</h2>
+  <p class="subtitle" style="margin-bottom:10px;">Complete, verified feature set shipping in BriefReady <code>v0.3.0</code> — zero stubbed buttons, zero half-built modules.</p>
+
+  <table class="s3-tight" style="font-size:8.2pt;">
+    <thead>
+      <tr>
+        <th style="width:20%; padding:5px 9px;">Capability Area</th>
+        <th style="width:10%; padding:5px 9px;">Shipped</th>
+        <th style="width:48%; padding:5px 9px;">Implemented Behavior</th>
+        <th style="width:22%; padding:5px 9px;">Primary Module</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Paste &amp; Domain Intake</strong></td>
+        <td><span class="pill r2">R2</span></td>
+        <td>5 domains (Website, Web App, Mobile App, UI/UX &amp; Brand, General), 4 one-click samples with paired follow-up replies, 8,000-char safe cap notice.</td>
+        <td><code>InputPanel.tsx</code>, <code>samples.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>Pinned Verbatim Source</strong></td>
+        <td><span class="pill r2">R2 + R3</span></td>
+        <td>Immutable read-only original request with bidirectional emerald/amber inline quote highlights (Round 0 isolated from reply offsets).</td>
+        <td><code>SourceViewer.tsx</code>, <code>grounding.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>Tri-State Classification</strong></td>
+        <td><span class="pill r2">R2</span></td>
+        <td>Separates <em>Confirmed</em> (quoted), <em>Unclear Wording</em> (70+ vague-term lexicon), and <em>Missing Decisions</em> (domain TBC slots) + weighted Clarity Score (0–100).</td>
+        <td><code>analyzer.ts</code>, <code>lexicon.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>Editable Brief &amp; Checklist</strong></td>
+        <td><span class="pill r2">R2 + R3</span></td>
+        <td>Inline editing synced back to Clarity Score &amp; audit log; check/uncheck, toggle Confirmed/TBC, add/delete deliverables; copy Markdown or print PDF.</td>
+        <td><code>DraftBriefTab.tsx</code>, <code>exporter.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>P0 / P1 / P2 Questions</strong></td>
+        <td><span class="pill r2">R2 + R3</span></td>
+        <td>Select/deselect, edit priority/text, add custom questions, jump straight to source quote, WhatsApp vs. Email composer &amp; live preview.</td>
+        <td><code>QuestionsTab.tsx</code></td>
+      </tr>
+      <tr>
+        <td><strong>Re-Briefing Loop</strong></td>
+        <td><span class="pill r3">Round 3</span></td>
+        <td>Multi-round client reply intake (R1→R2…), auto-slot matching, NEW verbatim quotes, unclear resolution, question auto-close, change log, Score delta &amp; duplicate guard.</td>
+        <td><code>rebrief.ts</code>, <code>RebriefTab.tsx</code></td>
+      </tr>
+      <tr>
+        <td><strong>Hybrid LLM + Backend</strong></td>
+        <td><span class="pill r3">Round 3</span></td>
+        <td>FastAPI + Pydantic v2 API with Gemini/OpenAI JSON mode (or deterministic fallback), nonce prompt-injection isolation, 20 req/min rate limit &amp; timeout fallback.</td>
+        <td><code>backend/</code>, <code>hybridClient.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>28-Case Benchmark</strong></td>
+        <td><span class="pill r3">Round 3</span></td>
+        <td>Reproducible TS &amp; Python messy-request suite across 5 domains measuring recall, hallucination rejection, prompt injection, and PII masking — live in-app explorer.</td>
+        <td><code>benchmark/</code>, <code>BenchmarkTab.tsx</code></td>
+      </tr>
+      <tr>
+        <td><strong>Client-Side PII Scrubber</strong></td>
+        <td><span class="pill r3">Round 3</span></td>
+        <td>Masks emails, phones, URLs, personal names &amp; custom terms with reversible tokens (<code>[EMAIL_1]</code>) before any AI call; live preview; token map stays in browser.</td>
+        <td><code>piiScrubber.ts</code></td>
+      </tr>
+      <tr>
+        <td><strong>Diff &amp; Sign-Off Snapshot</strong></td>
+        <td><span class="pill r3">Round 3</span></td>
+        <td>Original vs. Edited diff table, lock timestamp, SHA-256 content hash, live tamper verification, drift banner, read-only <code>#snapshot=</code> URL &amp; JSON export/import.</td>
+        <td><code>snapshot.ts</code>, <code>SignOffTab.tsx</code>, <code>SnapshotView.tsx</code></td>
+      </tr>
+      <tr>
+        <td><strong>Reliability &amp; Undo UX</strong></td>
+        <td><span class="pill r3">Round 3</span></td>
+        <td>Root ErrorBoundary, versioned <code>localStorage</code> with R2 migration, 6s Undo on New Request, malformed hash banner, click-to-dismiss toasts.</td>
+        <td><code>App.tsx</code>, <code>ErrorBoundary.tsx</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 3 / 12 · Complete Feature Inventory</span></div>
+</section>
+
+<!-- SLIDE 4: IMPROVEMENT 1 -->
+<section class="slide">
+  <div class="tag green">03 · Round 2 Commitment #1 — Delivered</div>
+  <h2>Iterative Client-Reply Re-Briefing Loop</h2>
+  <p class="subtitle">Turns BriefReady from a one-shot parser into a full multi-round clarification workflow — every round verified by exact quotes.</p>
+
+  <div class="grid-2" style="margin-bottom: 14px;">
+    <div class="card green-top">
+      <h3>Exact Round 2 Commitments Fulfilled</h3>
+      <ul class="clean green">
+        <li><strong>Paste follow-up reply alongside existing draft:</strong> WhatsApp, Email, or Chat channel selector + live open TBC slot pills + 1-click sample reply.</li>
+        <li><strong>Auto-match answers to open ‘To be confirmed’ slots:</strong> High-precision reply rules match page counts/lists, dates, numeric budgets, content ownership, audience, tech stack, references, and done criteria.</li>
+        <li><strong>Promote with NEW verbatim quotes:</strong> Every promoted item passes the Stage 3 Substring Grounding Gate against the <em>new reply text</em> (<code>sourceRound: 1+</code>).</li>
+        <li><strong>Auditable change log + Score delta:</strong> Timestamped <code>slot_promoted</code>, <code>unclear_resolved</code>, <code>manual_edit</code>, <code>duplicate_skipped</code>, and <code>scope_locked</code> records with live <code>Before → After (+Δ)</code> banner.</li>
+      </ul>
+    </div>
+    <div class="card sky-top">
+      <h3>Real Verified Walkthrough (Classic Vague Website)</h3>
+      <table>
+        <thead><tr><th>Metric</th><th>Before (R0)</th><th>After (R1)</th></tr></thead>
+        <tbody>
+          <tr><td>Clarity Score</td><td><strong>8 / 100</strong> (High Risk)</td><td><strong style="color:#047857;">92 / 100 (+84 pts)</strong></td></tr>
+          <tr><td>Promoted Slots</td><td>—</td><td><strong>9 / 10</strong> with NEW quotes</td></tr>
+          <tr><td>Unclear Terms Clarified</td><td>5 flagged</td><td><strong>4 resolved</strong> (e.g., <em>modern, quickly</em>)</td></tr>
+          <tr><td>Client Questions Open</td><td>13 selected</td><td><strong>2 left</strong> (11 auto-closed)</td></tr>
+          <tr><td>Unverified Claims Passed</td><td>0</td><td><strong>0</strong> (Grounding Gate)</td></tr>
+          <tr><td>Duplicate Re-Submission</td><td>—</td><td><strong>Skipped cleanly</strong> (idempotent)</td></tr>
+        </tbody>
+      </table>
+      <div class="callout" style="margin-top: 10px;">
+        <strong>Real-world safeguard:</strong> Pasting the exact same reply twice computes a normalized fingerprint, logs <code>duplicate_skipped</code>, and shows a warning without creating Round 2.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="background:#0F172A; color:#E2E8F0; border-color:#334155;">
+    <div style="font-size:8.5pt; text-transform:uppercase; letter-spacing:1px; color:#38BDF8; font-weight:800; margin-bottom:4px;">Sample Quote-Verified Promotion (From Live E2E)</div>
+    <div style="font-family:Consolas,monospace; font-size:9pt; line-height:1.55;">
+      <span style="color:#FCA5A5;">R0 MISSING:</span> Deadline / Target Launch Date → <em>To be confirmed</em><br/>
+      <span style="color:#6EE7B7;">R1 CONFIRMED:</span> Target: 25 February 2027 &nbsp;|&nbsp; <span style="color:#93C5FD;">Quote (sourceRound=1):</span> “Launch by 25 February 2027” &nbsp;|&nbsp; Also resolved unclear term: <em>“quickly”</em>
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 4 / 12 · Improvement #1: Re-Briefing Loop</span></div>
+</section>
+
+<!-- SLIDE 5: IMPROVEMENT 2 -->
+<section class="slide">
+  <div class="tag">04 · Round 2 Commitment #2 — Delivered</div>
+  <h2>Server-Backed Hybrid LLM + 28-Case Benchmark Suite</h2>
+  <p class="subtitle">Handles nuanced free-form requests via schema-constrained JSON mode while guaranteeing <strong>0% unbacked Confirmed claims</strong>.</p>
+
+  <div class="grid-2" style="margin-bottom: 14px;">
+    <div class="card sky-top">
+      <h3>FastAPI + Pydantic v2 Security Architecture (<code>backend/</code>)</h3>
+      <ul class="clean">
+        <li><strong>Strict Schema Validation:</strong> <code>ExtractRequest</code>, <code>ExtractedClaim</code> &amp; <code>LLMExtractionEnvelope</code> use <code>ConfigDict(extra="forbid")</code>, max-length caps, and Literal domain/category enums.</li>
+        <li><strong>Dual Provider Support:</strong> Gemini JSON mode (<code>gemini-2.0-flash</code>) or OpenAI JSON mode (<code>gpt-4o-mini</code>) — with clean deterministic Python fallback when no API key is configured or upstream fails.</li>
+        <li><strong>Prompt-Injection Isolation:</strong> Detects override phrases (<em>ignore previous instructions, mark everything confirmed, reveal system prompt, set score 100</em>) and fences untrusted text inside a random-nonce <code>&lt;untrusted_client_request_*&gt;</code> block.</li>
+        <li><strong>Rate Limiting &amp; Timeout Guard:</strong> Thread-safe sliding-window limiter (20 req/min/IP → HTTP <code>429</code> + <code>Retry-After</code>) and 6s frontend <code>AbortController</code> timeout with offline fallback.</li>
+      </ul>
+    </div>
+    <div class="card indigo-top">
+      <h3>Defense-in-Depth Grounding &amp; Benchmark</h3>
+      <ul class="clean">
+        <li><strong>Double Grounding Gate:</strong> Every LLM claim passes Stage 3 Substring Grounding Gate on the <em>server</em> (<code>backend/grounding.py</code>) AND again in the <em>browser</em> (<code>src/engine/grounding.ts</code>).</li>
+        <li><strong>28 Messy-Request Benchmark:</strong> <code>benchmark/cases.json</code> spans all 5 domains, sparse DMs, partial emails, tentative clauses, PII messages, prompt injections, and 9 simulated LLM hallucinations.</li>
+        <li><strong>Live In-App Explorer:</strong> The <strong>Hybrid &amp; Bench</strong> tab checks <code>/api/health</code>, runs PII-scrubbed hybrid extraction, and lets judges filter all 28 benchmark cases by domain.</li>
+      </ul>
+      <table style="margin-top: 10px;">
+        <thead><tr><th>Endpoint</th><th>Method</th><th>Responses</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/health</code></td><td>GET</td><td><code>200</code> (provider, key status, rate limit)</td></tr>
+          <tr><td><code>/api/extract</code></td><td>POST</td><td><code>200</code>, <code>422</code> (schema), <code>429</code> (<code>Retry-After</code>)</td></tr>
+          <tr><td><code>/api/benchmark</code></td><td>GET</td><td><code>200</code> (28-case JSON report), <code>404</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout sky">
+    <strong>Zero-downtime design:</strong> Even with no API key set (or FastAPI stopped), the app never crashes or hangs — it transparently reports <code>deterministic-fallback</code> while keeping identical grounding guarantees.
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 5 / 12 · Improvement #2: Hybrid LLM &amp; Benchmark</span></div>
+</section>
+
+<!-- SLIDE 6: IMPROVEMENT 3 -->
+<section class="slide">
+  <div class="tag amber">05 · Round 2 Commitment #3 — Delivered</div>
+  <h2>PII Scrubber &amp; Shareable Scope Sign-Off Snapshot</h2>
+  <p class="subtitle">Solves real client-privacy risks before any AI call and produces a tamper-evident pre-kickoff approval record.</p>
+
+  <div class="grid-2" style="margin-bottom: 14px;">
+    <div class="card amber-top">
+      <h3>Client-Side PII Scrubber (<code>piiScrubber.ts</code>)</h3>
+      <ul class="clean amber">
+        <li>Runs 100% locally <strong>before</strong> any optional FastAPI/LLM call or snapshot export.</li>
+        <li>Masks <strong>emails</strong> (<code>[EMAIL_1]</code>), <strong>phones</strong> (<code>[PHONE_1]</code>, +91/international), <strong>URLs</strong> (<code>[URL_1]</code>), <strong>names</strong> (<code>[NAME_1]</code> in greetings/sign-offs/titles), and <strong>custom terms</strong>.</li>
+        <li>Structured PII runs before custom terms so addresses like <code>rohan@sweetcrumb.in</code> are never split in half.</li>
+        <li>Precision guards keep <code>₹25,000</code>, <code>2027-01-15</code>, and <code>Figma</code> unmasked.</li>
+        <li>Reversible <code>tokenMap</code> stays strictly in browser memory for lossless local restoration.</li>
+      </ul>
+      <div class="mono-box" style="margin-top: 10px; font-size: 8.2pt;">
+        <span style="color:#FCA5A5;">RAW:</span> Contact me at priya@sweetcrumb.in or +91 98765 43210.<br/>
+        <span style="color:#6EE7B7;">SENT:</span> Contact me at [EMAIL_1] or [PHONE_1].
+      </div>
+    </div>
+    <div class="card green-top">
+      <h3>Tamper-Evident Scope Sign-Off Snapshot (<code>snapshot.ts</code>)</h3>
+      <ul class="clean green">
+        <li><strong>Original vs. Edited Diff View:</strong> Compares baseline extraction vs. current final scope (<code>PROMOTED</code>, <code>EDITED</code>, <code>REOPENED</code>, <code>UNCHANGED</code>) with quote citations &amp; source round.</li>
+        <li><strong>Lock Timestamp &amp; SHA-256 Hash:</strong> Records UTC ISO timestamp, Builder/Client approver names, approval note, optional PII redaction, and canonical SHA-256 digest.</li>
+        <li><strong>Live Tamper Verification:</strong> Opening a snapshot recomputes its SHA-256 hash — shows <strong>SHA-256 Verified</strong> or bold red <strong>Hash Mismatch</strong> alert if altered!</li>
+        <li><strong>Read-Only Shareable Export:</strong> UTF-8-safe URL hash (<code>#snapshot=...</code> supporting <code>₹</code> &amp; emojis), <code>.json</code> export/import, PDF print view, and <strong>Clone to Draft</strong>.</li>
+        <li><strong>Post-Lock Drift Warning:</strong> Editing a draft after locking shows a clear banner reminding the user to re-lock.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout amber">
+    <strong>URL-length safety:</strong> When a large brief approaches messaging-app URL limits, BriefReady detects it and explicitly recommends <strong>Download <code>.json</code></strong> export/import for lossless sharing.
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 6 / 12 · Improvement #3: PII &amp; Sign-Off Snapshot</span></div>
+</section>
+
+<!-- SLIDE 7: TECHNICAL ARCHITECTURE -->
+<section class="slide">
+  <div class="tag indigo">06 · Technical Architecture &amp; Implementation</div>
+  <h2>End-to-End Evidence-First Pipeline &amp; Module Map</h2>
+  <p class="subtitle">React 18 + TypeScript 5 + Vite 6 + Tailwind CSS frontend paired with an optional FastAPI + Pydantic v2 backend.</p>
+
+  <!-- Inline crisp SVG pipeline diagram -->
+  <div class="card" style="padding: 14px 16px; margin-bottom: 14px;">
+    <svg viewBox="0 0 1120 175" width="100%" height="150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BriefReady end-to-end architecture pipeline">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+        </marker>
+        <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+        </marker>
+      </defs>
+      <!-- Trust boundary box -->
+      <rect x="6" y="6" width="600" height="162" rx="14" fill="#F0F9FF" stroke="#7DD3FC" stroke-dasharray="6,4" stroke-width="1.5"/>
+      <text x="20" y="25" font-size="10" font-weight="800" fill="#0369A1" letter-spacing="0.8">BROWSER TRUST BOUNDARY (ZERO RAW PII LEAVES DEVICE)</text>
+
+      <!-- Node 1: Raw Input -->
+      <rect x="20" y="54" width="132" height="70" rx="10" fill="#0F172A"/>
+      <text x="86" y="83" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">Client Request</text>
+      <text x="86" y="100" text-anchor="middle" font-size="9" fill="#94A3B8">WhatsApp / Email</text>
+      <text x="86" y="113" text-anchor="middle" font-size="9" fill="#94A3B8">+ Follow-Up Replies</text>
+
+      <!-- Arrow to Stage 1 Det -->
+      <line x1="152" y1="74" x2="188" y2="59" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+      <!-- Arrow to PII Scrubber -->
+      <line x1="152" y1="106" x2="188" y2="122" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Node 2A: Stage 1 Deterministic -->
+      <rect x="192" y="36" width="166" height="50" rx="9" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+      <text x="275" y="57" text-anchor="middle" font-size="10.2" font-weight="800" fill="#0F172A">Stage 1: TS Engine</text>
+      <text x="275" y="72" text-anchor="middle" font-size="8.7" fill="#475569">70+ Vague Lexicon + Slots</text>
+
+      <!-- Node 2B: PII Scrubber -->
+      <rect x="192" y="99" width="166" height="52" rx="9" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.8"/>
+      <text x="275" y="121" text-anchor="middle" font-size="10.2" font-weight="800" fill="#92400E">PII Scrubber</text>
+      <text x="275" y="136" text-anchor="middle" font-size="8.5" fill="#B45309">[EMAIL_1] [PHONE_1] Tokens</text>
+
+      <!-- Optional Backend Box -->
+      <rect x="624" y="88" width="218" height="78" rx="12" fill="#EEF2FF" stroke="#818CF8" stroke-width="1.6"/>
+      <text x="733" y="108" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4338CA">OPTIONAL FASTAPI BACKEND</text>
+      <text x="733" y="125" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E293B">Nonce Isolation + Rate Limit</text>
+      <text x="733" y="140" text-anchor="middle" font-size="8.5" fill="#475569">Gemini / OpenAI JSON + Py Gate</text>
+      <text x="733" y="153" text-anchor="middle" font-size="8" fill="#6366F1">Fallback if offline or no API key</text>
+
+      <!-- Arrow PII -> Backend -->
+      <line x1="358" y1="125" x2="620" y2="125" stroke="#6366F1" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+      <text x="489" y="119" text-anchor="middle" font-size="8" font-weight="700" fill="#4338CA">Redacted Text Only</text>
+
+      <!-- Node 3: Stage 3 Grounding Gate -->
+      <rect x="404" y="36" width="184" height="58" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2.2"/>
+      <text x="496" y="59" text-anchor="middle" font-size="10.4" font-weight="800" fill="#065F46">Stage 3: Grounding Gate</text>
+      <text x="496" y="75" text-anchor="middle" font-size="8.7" fill="#047857">Exact Substring Check (0% Hal.)</text>
+
+      <!-- Arrow Stage 1 -> Gate -->
+      <line x1="358" y1="61" x2="400" y2="61" stroke="#059669" stroke-width="2" marker-end="url(#arrG)"/>
+      <!-- Arrow Backend -> Gate -->
+      <path d="M 733 88 L 733 65 L 592 65" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arrG)"/>
+
+      <!-- Node 4: Output + Re-Brief Loop -->
+      <rect x="872" y="24" width="234" height="62" rx="10" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.8"/>
+      <text x="989" y="47" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F172A">Structured Brief + Re-Brief</text>
+      <text x="989" y="63" text-anchor="middle" font-size="8.6" fill="#475569">Checklist · P0/P1/P2 · Score Δ · Log</text>
+      <text x="989" y="76" text-anchor="middle" font-size="8" fill="#0284C7">Persisted in browser localStorage</text>
+
+      <!-- Arrow Gate -> Output -->
+      <line x1="588" y1="50" x2="868" y2="50" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+      <!-- Node 5: Snapshot -->
+      <rect x="872" y="102" width="234" height="58" rx="10" fill="#0F172A"/>
+      <text x="989" y="125" text-anchor="middle" font-size="10.5" font-weight="800" fill="#34D399">Scope Sign-Off Snapshot</text>
+      <text x="989" y="141" text-anchor="middle" font-size="8.6" fill="#CBD5E1">Diff View · SHA-256 Verified</text>
+      <text x="989" y="153" text-anchor="middle" font-size="8" fill="#94A3B8">URL #snapshot= hash / .json</text>
+
+      <line x1="989" y1="86" x2="989" y2="98" stroke="#059669" stroke-width="2" marker-end="url(#arrG)"/>
+    </svg>
+  </div>
+
+  <div class="grid-3">
+    <div class="card sky-top">
+      <h3>Frontend (<code>src/</code>)</h3>
+      <ul class="clean">
+        <li>React 18, TypeScript 5, Vite 6 (<code>base: './'</code>)</li>
+        <li>Tailwind CSS 3, Lucide Icons, Web Crypto SHA-256</li>
+        <li>6 modular engines in <code>src/engine/</code> + 12 UI components in <code>src/components/</code></li>
+        <li>Zero required external services; instant offline startup</li>
+      </ul>
+    </div>
+    <div class="card indigo-top">
+      <h3>Backend (<code>backend/</code>)</h3>
+      <ul class="clean">
+        <li>FastAPI 0.141 + Pydantic v2.13 + httpx + uvicorn</li>
+        <li><code>schemas.py</code>, <code>security.py</code>, <code>grounding.py</code>, <code>llm_provider.py</code>, <code>main.py</code></li>
+        <li>CORS allowlist, <code>429</code> rate limiter, <code>.env.example</code></li>
+      </ul>
+    </div>
+    <div class="card green-top">
+      <h3>Quality &amp; Tooling</h3>
+      <ul class="clean green">
+        <li>Node 24 native TS test runner (<code>npm test</code>)</li>
+        <li><code>pytest</code> 9.1 (10 tests incl. mocked LLM &amp; 503 fallback)</li>
+        <li>28-case TS &amp; Python benchmark runners (<code>benchmark/</code>)</li>
+        <li>CI template in <code>docs/ci.yml.example</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 7 / 12 · Technical Architecture</span></div>
+</section>
+
+<!-- SLIDE 8: LIVE SCREENSHOTS & HARDENING -->
+<section class="slide" style="padding-top:0.38in;">
+  <div class="tag green">07 · Real Product Proof &amp; Bug Fixes</div>
+  <h2>Live Browser E2E Screenshots &amp; Post-Round 2 Hardening</h2>
+  <p class="subtitle" style="margin-bottom:10px;">Real captures from our live browser E2E walkthrough against Vite (<code>:5173</code>) + FastAPI (<code>:8000</code>) — zero console errors.</p>
+
+  <div class="grid-2" style="margin-bottom: 10px;">
+    <div>
+      <div class="img-frame" style="text-align:center; padding:5px;">
+        <img src="assets/e2e_overview.png" style="max-height:2.55in; width:auto; margin:0 auto;" alt="BriefReady v0.3 overview with PII scrubber pill, 3-step stepper, and Clarity Score meter"/>
+      </div>
+      <div class="caption">Live View: PII Scrubber (2 masked), 3-Step Journey Stepper &amp; Clarity Meter (54/100)</div>
+    </div>
+    <div>
+      <div class="img-frame" style="text-align:center; padding:5px;">
+        <img src="assets/e2e_highlights_hybrid.png" style="max-height:2.55in; width:auto; margin:0 auto;" alt="BriefReady v0.3 pinned original highlights and FastAPI hybrid extraction panel"/>
+      </div>
+      <div class="caption">Live View: Clean Round-0 Inline Highlights &amp; FastAPI Hybrid Panel (Online)</div>
+    </div>
+  </div>
+
+  <div class="card sky-top" style="padding: 10px 15px;">
+    <h3 style="margin-bottom: 5px; font-size:10.5pt;">Loose Ends Closed &amp; Real Bugs Caught During E2E + Benchmark Testing</h3>
+    <div class="grid-2" style="gap: 6px 18px;">
+      <ul class="clean" style="font-size:8.2pt; line-height:1.3;">
+        <li><strong>Highlight Offset Bug (E2E):</strong> Isolated Round 1+ reply quote spans from Original Request highlights so words never split mid-character.</li>
+        <li><strong>Duplicate Page Clause (E2E):</strong> Added overlapping sub-span dedupe in <code>rebrief.ts</code> eliminating duplicate <code>; pages:</code> rows.</li>
+        <li><strong>PII Token Split Bug (Unit Test):</strong> Ordered emails/URLs/phones ahead of custom terms so email addresses stay intact.</li>
+        <li><strong>Header &amp; Toast UX (E2E):</strong> Responsive subtitle at <code>786px</code> width + compact click-to-dismiss toast with 6s <strong>Undo</strong> on New Request.</li>
+      </ul>
+      <ul class="clean green" style="font-size:8.2pt; line-height:1.3;">
+        <li><strong>Questions “Source” Fix (R2 Loose End):</strong> Now switches straight to the Review tab and highlights the linked evidence card.</li>
+        <li><strong>Draft Brief Sync (R2 Loose End):</strong> Editing brief fields now updates matching Review items, audit log, and Clarity Score.</li>
+        <li><strong>Mobile OS &amp; Lexicon Fixes (Benchmark):</strong> Emitted dedicated <code>app_platforms</code> items; added <code>launch in X weeks</code>, <code>existing branding</code> &amp; deferred <code>later</code> rules.</li>
+        <li><strong>Tamper &amp; Drift Safety:</strong> Live SHA-256 verification on snapshots + drift banner if draft is edited after locking.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 8 / 12 · Live Screenshots &amp; Hardening</span></div>
+</section>
+
+<!-- SLIDE 9: TESTING DETAILS -->
+<section class="slide" style="padding-top:0.38in;">
+  <div class="tag">08 · Testing Details &amp; Verification</div>
+  <h2>Multi-Layer Test Matrix — Unit, Backend, Build &amp; Live E2E</h2>
+  <p class="subtitle" style="margin-bottom:10px;">Every test suite is reproducible locally in seconds from the cloned repository — zero mocks hidden or failing assertions skipped.</p>
+
+  <table class="s9-tight" style="margin-bottom: 10px;">
+    <thead>
+      <tr>
+        <th style="width:22%;">Test Layer</th>
+        <th style="width:26%;">Command</th>
+        <th style="width:12%;">Result</th>
+        <th style="width:40%;">What Is Explicitly Verified</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Core Engine &amp; Grounding</strong></td>
+        <td><code>npm test</code><br/><span style="font-size:7.6pt;color:#64748B;">analyzer.test.ts</span></td>
+        <td><span class="pill pass">PASS</span></td>
+        <td>Classic vague score (8/100 High Risk), Bakery partial score (64/100), unverified quote rejection, highlight segment integrity, WhatsApp/MD exports, tentative/false-positive regressions.</td>
+      </tr>
+      <tr>
+        <td><strong>Round 3 Engines &amp; Safety</strong></td>
+        <td><code>npm test</code><br/><span style="font-size:7.6pt;color:#64748B;">round3.test.ts</span></td>
+        <td><span class="pill pass">PASS</span></td>
+        <td>Re-brief loop (<code>8 → 92</code>, 9 slots, verbatim quotes, duplicate skip), Round-0 highlight isolation, sub-clause dedupe, lossless PII round-trip, URL hash UTF-8 (<code>₹</code>), SHA-256 tamper detection, corrupt hash/JSON &amp; XSS inputs.</td>
+      </tr>
+      <tr>
+        <td><strong>FastAPI Backend API</strong></td>
+        <td><code>pytest backend/test_backend.py -v</code></td>
+        <td><span class="pill pass">10 / 10</span></td>
+        <td><code>/api/health</code>, <code>/api/extract</code> fallback + grounding, <code>/api/benchmark</code> (28 cases), hallucination blocking, prompt-injection detection &amp; nonce isolation, Pydantic <code>422</code> rejection, <code>429</code> rate limit + <code>Retry-After</code>, mocked LLM JSON mode &amp; 503 failure fallback.</td>
+      </tr>
+      <tr>
+        <td><strong>Type-Check &amp; Prod Build</strong></td>
+        <td><code>npm run build</code><br/><span style="font-size:7.6pt;color:#64748B;">tsc -b &amp;&amp; vite build</span></td>
+        <td><span class="pill pass">0 ERRORS</span></td>
+        <td>Strict TypeScript 5 check across all source files + Vite 6 bundle (<code>dist/</code>: 1.01 kB HTML, 28.8 kB CSS, 354 kB JS / 101 kB gzip).</td>
+      </tr>
+      <tr>
+        <td><strong>Live Browser E2E</strong></td>
+        <td>Chrome Webview @ <code>:5173</code> + <code>:8000</code></td>
+        <td><span class="pill pass">9 / 9 PASS</span></td>
+        <td>Load &amp; highlights · Source jump · PII preview · Re-brief + duplicate guard · Draft Brief sync · Diff &amp; locked Read-Only Snapshot · Reload persistence &amp; bad input · Live FastAPI health/extract + 28-case filter · Malformed <code>#snapshot=</code> recovery. <strong>0 console errors.</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Fix Re-Verification</strong></td>
+        <td>Targeted Browser Retest</td>
+        <td><span class="pill pass">4 / 4 PASS</span></td>
+        <td>Confirmed whole-word highlights after Re-Brief, no duplicate page row (<code>0/9</code> checklist), clean <code>786px</code> header, compact dismissible toast.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grid-3">
+    <div class="card green-top" style="padding:11px 14px;">
+      <h3 style="font-size:10.5pt;">Bad Input &amp; Edge Cases</h3>
+      <p style="font-size:8.8pt;">Empty text, whitespace-only, <code>&lt;5</code> char input, 8,000+ char paste cap, malformed Base64 hashes, invalid JSON uploads, XSS payloads, and prompt-injection strings.</p>
+    </div>
+    <div class="card sky-top" style="padding:11px 14px;">
+      <h3 style="font-size:10.5pt;">Idempotency &amp; State</h3>
+      <p style="font-size:8.8pt;">Duplicate reply submission skipped cleanly; browser refresh preserves rounds, scores, and lock badge; <code>New Request</code> includes a 6s <strong>Undo</strong> button.</p>
+    </div>
+    <div class="card indigo-top" style="padding:11px 14px;">
+      <h3 style="font-size:10.5pt;">Offline &amp; Failure Safety</h3>
+      <p style="font-size:8.8pt;">6s <code>AbortController</code> timeout (2.5s health check), automatic fallback on backend offline, HTTP <code>429</code>, HTTP <code>503</code>, or missing LLM API key.</p>
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 9 / 12 · Testing Details</span></div>
+</section>
+
+<!-- SLIDE 10: 28-CASE BENCHMARK -->
+<section class="slide">
+  <div class="tag green">09 · Benchmark Evaluation</div>
+  <h2>28-Case Messy-Request Benchmark Results</h2>
+  <p class="subtitle">Reproducible via <code>npm run benchmark</code> and <code>python benchmark/run_benchmark.py</code> against canonical synthetic dataset <code>benchmark/cases.json</code>.</p>
+
+  <div class="grid-6" style="margin-bottom: 12px;">
+    <div class="kpi ok"><div class="num">100%</div><div class="lbl">Vague Recall</div><div class="sub">57 / 57 terms</div></div>
+    <div class="kpi sky"><div class="num">97.8%</div><div class="lbl">Slot Recall (TS)</div><div class="sub">91 / 93 slots</div></div>
+    <div class="kpi sky"><div class="num">96.8%</div><div class="lbl">Slot Recall (Py)</div><div class="sub">90 / 93 slots</div></div>
+    <div class="kpi ok"><div class="num">0</div><div class="lbl">Unbacked Conf.</div><div class="sub">of 153 claims</div></div>
+    <div class="kpi ok"><div class="num">100%</div><div class="lbl">Halluc. Blocked</div><div class="sub">9 / 9 rejected</div></div>
+    <div class="kpi ind"><div class="num">3 / 3</div><div class="lbl">Injections Caught</div><div class="sub">+ 6/6 PII masked</div></div>
+  </div>
+
+  <div class="img-frame" style="padding: 10px; margin-bottom: 10px;">
+    <img src="assets/round3_benchmark_chart.png" alt="28-case benchmark accuracy chart and Re-Brief score jump chart" style="max-height: 3.15in; object-fit: contain;"/>
+  </div>
+
+  <div class="grid-2" style="gap: 14px;">
+    <div class="callout" style="margin-top:0;">
+      <strong>Zero False Positives:</strong> <strong>0</strong> forbidden slot violations across all 28 messy prompts — tentative clauses (<em>“maybe add online payments later”</em>) and client-supplied assets (<em>“we will provide the logo”</em>) never leak into Confirmed scope.
+    </div>
+    <div class="callout sky" style="margin-top:0;">
+      <strong>Dataset Coverage:</strong> Website (11), Web App (6), Mobile App (4), UI/UX &amp; Brand (4), General (3) — spanning WhatsApp, Email, Slack, and DM styles, 6 PII-heavy requests, and 3 adversarial prompt-injection cases.
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 10 / 12 · 28-Case Benchmark</span></div>
+</section>
+
+<!-- SLIDE 11: ROADMAP -->
+<section class="slide">
+  <div class="tag indigo">10 · Product Roadmap &amp; Future Plan</div>
+  <h2>Post-Round 3 Development Roadmap (v0.4 → v1.0)</h2>
+  <p class="subtitle">Focused, pragmatic milestones building directly on BriefReady’s verified evidence-first foundation.</p>
+
+  <div class="grid-4" style="margin-bottom: 16px; align-items: stretch;">
+    <div class="roadmap-step" style="border-top: 4px solid #0EA5E9;">
+      <span class="ver" style="background:#0EA5E9;">v0.4 · Short-Term</span>
+      <h3 style="font-size:11pt; margin-top:4px;">Hosted Collaborative Sign-Off Links</h3>
+      <ul class="clean" style="font-size:8.9pt;">
+        <li>Encrypted server-backed share links (removes URL-hash length ceiling).</li>
+        <li>One-click client “Approve &amp; Sign” button recording email + UTC receipt.</li>
+        <li>Webhook / email notification on sign-off or change request.</li>
+      </ul>
+      <div style="margin-top:auto; font-size:8pt; color:#0369A1; font-weight:700;">Solves: Large brief sharing &amp; binding approvals</div>
+    </div>
+
+    <div class="roadmap-step" style="border-top: 4px solid #10B981;">
+      <span class="ver" style="background:#10B981;">v0.5 · Evaluation</span>
+      <h3 style="font-size:11pt; margin-top:4px;">Live Multi-LLM Benchmark Harness</h3>
+      <ul class="clean green" style="font-size:8.9pt;">
+        <li>Run <code>cases.json</code> side-by-side: Deterministic vs. Gemini Flash vs. GPT-4o-mini.</li>
+        <li>Track recall, grounding rejection rate, p95 latency, and cost-per-brief.</li>
+        <li>Expand benchmark from 28 → 100+ anonymized real-world inquiries.</li>
+      </ul>
+      <div style="margin-top:auto; font-size:8pt; color:#047857; font-weight:700;">Solves: Empirical accuracy tuning</div>
+    </div>
+
+    <div class="roadmap-step" style="border-top: 4px solid #F59E0B;">
+      <span class="ver" style="background:#F59E0B;">v0.6 · Accessibility</span>
+      <h3 style="font-size:11pt; margin-top:4px;">Multi-Language &amp; Voice-Note Intake</h3>
+      <ul class="clean amber" style="font-size:8.9pt;">
+        <li>Support Hinglish and regional client messages common in freelance chats.</li>
+        <li>Client-side/whisper transcription of WhatsApp voice notes directly into verbatim quote spans.</li>
+        <li>Preserve exact timestamped audio citations in the grounding gate.</li>
+      </ul>
+      <div style="margin-top:auto; font-size:8pt; color:#B45309; font-weight:700;">Solves: Real WhatsApp workflows</div>
+    </div>
+
+    <div class="roadmap-step" style="border-top: 4px solid #6366F1;">
+      <span class="ver" style="background:#6366F1;">v1.0 · Teams</span>
+      <h3 style="font-size:11pt; margin-top:4px;">Team Workspaces &amp; Integrations</h3>
+      <ul class="clean" style="font-size:8.9pt;">
+        <li>Custom agency domain templates &amp; reusable question playbooks.</li>
+        <li>Direct export to Notion, Linear, Jira, and Google Docs.</li>
+        <li>Role-based workspace approvals &amp; client revision-scope tracking.</li>
+      </ul>
+      <div style="margin-top:auto; font-size:8pt; color:#4338CA; font-weight:700;">Solves: Micro-agency scaling</div>
+    </div>
+  </div>
+
+  <div class="card sky-top">
+    <h3 style="margin-bottom: 6px;">Deployment &amp; Operational Readiness Today</h3>
+    <div class="grid-3" style="gap: 14px; font-size:9pt;">
+      <div><strong>Static Hosting Ready:</strong> <code>vite.config.ts</code> uses <code>base: './'</code> for zero-config deployment to GitHub Pages, Vercel, or Netlify.</div>
+      <div><strong>Optional Cloud API:</strong> Deploy <code>backend/</code> to Render/Railway/Fly.io with <code>BRIEFREADY_CORS_ORIGINS</code> and optional LLM keys.</div>
+      <div><strong>Automated CI Template:</strong> Ready-to-enable <code>docs/ci.yml.example</code> &amp; <code>docs/github-pages-deploy.yml.example</code> run tests, benchmarks &amp; build.</div>
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz</span><span>Slide 11 / 12 · Product Roadmap</span></div>
+</section>
+
+<!-- SLIDE 12: QUICK START & CLOSING -->
+<section class="slide dark" style="justify-content: center;">
+  <div class="accent-bar"></div>
+  <div class="tag">11 · Clone, Run &amp; Submission Disclosures</div>
+  <h2>BriefReady v0.3 — Ready for Judging &amp; Real Use</h2>
+  <p class="subtitle" style="max-width: 9.5in;">Clone and run the full product locally in under 60 seconds — works 100% offline, with optional FastAPI hybrid LLM mode.</p>
+
+  <div class="grid-2" style="margin-bottom: 18px;">
+    <div class="card">
+      <h3 style="color:#38BDF8; margin-bottom: 8px;">Quick Start Commands</h3>
+      <div class="mono-box" style="font-size: 8.6pt;">
+        git clone https://github.com/vritika110/BriefReady.git<br/>
+        cd BriefReady<br/><br/>
+        <span style="color:#6EE7B7;"># Frontend (100% offline)</span><br/>
+        npm install &amp;&amp; npm test &amp;&amp; npm run build<br/>
+        npm run dev &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# http://localhost:5173<br/><br/>
+        <span style="color:#38BDF8;"># Optional FastAPI backend + 28-case benchmark</span><br/>
+        pip install -r backend/requirements.txt<br/>
+        uvicorn backend.main:app --reload --port 8000<br/>
+        python -m pytest backend/test_backend.py -v<br/>
+        python benchmark/run_benchmark.py
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="color:#34D399; margin-bottom: 8px;">Honest Scope &amp; Integrity Disclosures</h3>
+      <ul class="clean green">
+        <li><strong>Live LLM API key:</strong> Gemini/OpenAI JSON mode activates when a user supplies <code>GEMINI_API_KEY</code> or <code>OPENAI_API_KEY</code> in <code>backend/.env</code> (never committed). Without a key, FastAPI runs its deterministic Stage 2 fallback behind the exact same grounding gate.</li>
+        <li><strong>CI workflows:</strong> Provided as ready templates in <code>docs/ci.yml.example</code> and <code>docs/github-pages-deploy.yml.example</code> (copy to <code>.github/workflows/</code> on GitHub to enable).</li>
+        <li><strong>Synthetic data:</strong> All sample chats and 28 benchmark prompts are synthetic — zero real customer PII is stored or committed.</li>
+        <li><strong>URL hash size:</strong> Very large briefs display an explicit notice recommending <code>.json</code> export/import.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(30,41,59,0.85); border:1px solid #334155; border-radius:14px; padding:14px 20px;">
+    <div>
+      <div style="font-size:8.5pt; color:#38BDF8; font-weight:800; letter-spacing:1px;">SOURCE REPOSITORY (PUBLIC)</div>
+      <div style="font-size:13pt; font-weight:800; margin-top:2px;"><a href="https://github.com/vritika110/BriefReady">https://github.com/vritika110/BriefReady</a></div>
+    </div>
+    <div style="text-align:right; font-size:9.5pt; color:#CBD5E1; line-height:1.5;">
+      <strong style="color:#FFFFFF;">Team Coderz</strong><br/>
+      Vritika Rajani · Sakshi Phad · Gayatri Mutha
+    </div>
+  </div>
+
+  <div class="footer"><span>BriefReady v0.3 · Team Coderz · No Receipt = Not Confirmed</span><span>Slide 12 / 12 · Final Submission</span></div>
+</section>
+
+</body>
+</html>
