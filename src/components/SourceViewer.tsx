@@ -106,10 +106,19 @@ export function SourceViewer({
         <div className="p-4 bg-sky-50/70 border-t border-sky-200">
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700">
-              Selected Evidence ({activeItem.status})
+              Selected Evidence ({activeItem.status}
+              {activeItem.quote?.sourceRound && activeItem.quote.sourceRound > 0
+                ? ` · Round ${activeItem.quote.sourceRound} reply`
+                : ''}
+              )
             </span>
           </div>
           <p className="text-xs font-semibold text-slate-900">{activeItem.title}</p>
+          {activeItem.quote?.sourceRound && activeItem.quote.sourceRound > 0 && (
+            <p className="mt-1 px-2 py-1 rounded bg-white border border-sky-200 font-mono text-[11px] text-emerald-900">
+              “{activeItem.quote.text}”
+            </p>
+          )}
           <p className="text-xs text-slate-600 mt-1 leading-relaxed">
             {activeItem.reason ?? activeItem.detail}
           </p>

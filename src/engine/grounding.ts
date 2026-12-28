@@ -122,9 +122,14 @@ export function buildHighlightedSegments(
   rawText: string,
   items: ReviewItem[]
 ): TextSegment[] {
+  // Only highlight quotes that belong to the original pasted request (round 0 / undefined).
+  // Follow-up reply quotes (sourceRound >= 1) use offsets inside the reply transcript,
+  // so applying them here would slice original request words mid-character.
   const quoted = items.filter(
     (it): it is ReviewItem & { quote: QuoteSpan } =>
-      (it.status === 'confirmed' || it.status === 'unclear') && Boolean(it.quote)
+      (it.status === 'confirmed' || it.status === 'unclear') &&
+      Boolean(it.quote) &&
+      (!it.quote!.sourceRound || it.quote!.sourceRound === 0)
   );
 
   if (!rawText) return [];

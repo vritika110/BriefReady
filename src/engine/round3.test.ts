@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { analyzeProjectRequest } from './analyzer.ts';
 import { applyClientReply } from './rebrief.ts';
 import { restorePiiTokens, scrubPii } from './piiScrubber.ts';
+import { buildHighlightedSegments } from './grounding.ts';
 import {
   computeFieldDiffs,
   createScopeSnapshot,
@@ -64,6 +65,33 @@ assert.ok((r1.analysis.changeLog ?? []).length >= 7, 'Auditable change log must 
 assert.ok(
   r1.analysis.questions.some((q) => q.answeredInRound === 1 && !q.include),
   'Answered questions must be auto-unchecked after reply'
+);
+
+// Regression (E2E bug fix #1): Original Request highlights must NEVER include Round 1 reply offsets
+const postRebriefSegs = buildHighlightedSegments(r1.analysis.rawRequest, r1.analysis.items);
+assert.equal(
+  postRebriefSegs.map((s) => s.text).join(''),
+  r1.analysis.rawRequest,
+  'Rejoined highlights after re-brief must equal rawRequest'
+);
+for (const seg of postRebriefSegs) {
+  if (seg.status !== 'plain') {
+    for (const id of seg.itemIds) {
+      const it = r1.analysis.items.find((x) => x.id === id);
+      assert.ok(
+        !it?.quote?.sourceRound || it.quote.sourceRound === 0,
+        `Segment "${seg.text}" must not reference Round >= 1 reply item "${it?.title}"`
+      );
+    }
+  }
+}
+
+// Regression (E2E bug fix #2): pages_or_screens must NOT duplicate overlapping sub-clauses
+const pagesField = r1.analysis.briefFields.find((f) => f.slotKey === 'pages_or_screens');
+assert.ok(pagesField, 'pages_or_screens field must exist');
+assert.ok(
+  !pagesField!.value.includes('; pages:'),
+  `pages_or_screens must not repeat sub-clause, got: ${pagesField!.value}`
 );
 
 // Idempotency: pasting the exact same reply twice must skip cleanly

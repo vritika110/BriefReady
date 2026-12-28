@@ -258,7 +258,7 @@ export function App() {
         showToast(
           result.engineMeta?.mode === 'hybrid-llm'
             ? `Hybrid LLM reviewed (${result.engineMeta.provider}) — 0 unbacked claims.`
-            : result.engineMeta?.note || 'Reviewed with deterministic fallback.'
+            : 'Reviewed with deterministic fallback (no LLM key configured).'
         );
       } finally {
         setHybridLoading(false);
@@ -967,14 +967,17 @@ export function App() {
 
       {/* Accessible toast notification */}
       {toast && (
-        <div
+        <button
+          type="button"
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-medium shadow-lg border border-slate-700"
+          onClick={() => setToast(null)}
+          title="Click to dismiss"
+          className="no-print fixed bottom-5 right-5 z-50 max-w-sm text-left inline-flex items-start gap-2 px-4 py-2.5 rounded-xl bg-ink-900 text-white text-xs font-medium shadow-lg border border-slate-700 hover:bg-slate-800 transition-colors"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
-          <span>{toast}</span>
-        </div>
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <span className="leading-snug">{toast}</span>
+        </button>
       )}
     </div>
   );

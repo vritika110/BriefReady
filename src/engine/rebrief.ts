@@ -369,13 +369,34 @@ export function applyClientReply(
   );
   const groundedConfirmed = verifiedCandidates.filter((it) => it.status === 'confirmed');
 
-  // Group grounded answers by slotKey
+  // Group grounded answers by slotKey and remove overlapping sub-span duplicates
+  // (e.g., "5 pages: Home, About..." already subsumes "pages: Home, About...")
   const bySlot = new Map<string, ReviewItem[]>();
   for (const item of groundedConfirmed) {
     if (!item.slotKey) continue;
     const list = bySlot.get(item.slotKey) ?? [];
     list.push(item);
     bySlot.set(item.slotKey, list);
+  }
+  const dedupedConfirmed: ReviewItem[] = [];
+  for (const [slotKey, list] of bySlot.entries()) {
+    const sorted = [...list].sort(
+      (a, b) => (b.quote?.text.length ?? 0) - (a.quote?.text.length ?? 0)
+    );
+    const kept: ReviewItem[] = [];
+    for (const candidate of sorted) {
+      const cq = candidate.quote;
+      const subsumed = kept.some((existing) => {
+        const eq = existing.quote;
+        if (!cq || !eq) return false;
+        const overlapSpan = cq.start >= eq.start && cq.end <= eq.end;
+        const overlapText = fingerprintText(eq.text).includes(fingerprintText(cq.text));
+        return overlapSpan || overlapText;
+      });
+      if (!subsumed) kept.push(candidate);
+    }
+    bySlot.set(slotKey, kept);
+    dedupedConfirmed.push(...kept);
   }
 
   const promotedSlots = new Set<string>();
@@ -530,7 +551,7 @@ export function applyClientReply(
 
   const newDeliverables: string[] = [];
   const existingChecklistLower = new Set(updatedChecklist.map((c) => fingerprintText(c.label)));
-  for (const item of groundedConfirmed) {
+  for (const item of dedupedConfirmed) {
     if (item.category === 'feature' || item.category === 'deliverable') {
       const fp = fingerprintText(item.title);
       if (!existingChecklistLower.has(fp)) {

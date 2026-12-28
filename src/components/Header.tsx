@@ -47,7 +47,8 @@ export function Header({ analysis, messageFormat, onReset, onToast }: HeaderProp
               )}
             </div>
             <p className="text-[11px] text-slate-400 truncate">
-              Evidence-first project brief review · Zero silent assumptions
+              <span className="hidden lg:inline">Evidence-first project brief review · </span>
+              <span>Zero silent assumptions</span>
             </p>
           </div>
         </div>
