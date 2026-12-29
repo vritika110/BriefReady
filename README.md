@@ -1,6 +1,6 @@
 # BriefReady v0.3 — Evidence-First Project Brief Review (Round 3)
 
-**Live Demo:** https://vritika110.github.io/BriefReady/ &nbsp;|&nbsp; **CI:** GitHub Actions (`BriefReady CI` & `Deploy BriefReady to GitHub Pages` — passing)  
+**Live Demo:** [Vercel](https://briefready-wine-theta.vercel.app) · [GitHub Pages](https://vritika110.github.io/BriefReady/) &nbsp;|&nbsp; **CI:** GitHub Actions (`BriefReady CI` & `Deploy BriefReady to GitHub Pages` — passing)  
 **Team Coderz:** Vritika Rajani (Lead & Verification Engine) · Sakshi Phad (Frontend UI/UX) · Gayatri Mutha (Lexicon, Research & QA)
 
 BriefReady turns messy, vague client project requests (WhatsApp, DM, email, Slack) into an **evidence-backed draft brief, deliverables checklist, prioritized clarification questions, multi-round re-briefing loop, and locked pre-kickoff sign-off record** — **without silently inventing missing details**.
